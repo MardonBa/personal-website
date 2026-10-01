@@ -1,0 +1,29 @@
+.main {
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: 48px var(--gutter) 72px;
+}
+
+.title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(48px, 8cqw, 88px);
+  line-height: 0.95;
+  color: var(--accent);
+}
+
+.text {
+  margin-top: 20px;
+  color: var(--dim);
+}
+
+.err {
+  color: var(--accent);
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--hit);
+  color: var(--text);
+}

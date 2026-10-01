@@ -1,0 +1,161 @@
+/* ---------- headings ---------- */
+
+.h2 {
+  margin: 48px 0 16px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 40px;
+  line-height: 1;
+  color: var(--text);
+  scroll-margin-top: 24px;
+  overflow-wrap: break-word;
+}
+
+/* ---------- code ---------- */
+
+.code {
+  margin: 32px 0;
+  border: 1px solid var(--line-2);
+  background: var(--bg-sunk);
+}
+
+.codeBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 8px 6px 14px;
+  border-bottom: 1px solid var(--line-2);
+  font-size: 12px;
+  color: var(--dim);
+}
+
+.codeTitle {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.copy {
+  flex: none;
+  min-height: 32px;
+  padding: 0 10px;
+  background: transparent;
+  border: 1px solid var(--line-2);
+  color: var(--text);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.copy:hover {
+  border-color: var(--dim);
+}
+
+.copy[data-copied] {
+  color: var(--ok);
+}
+
+.pre {
+  margin: 0;
+  padding: 18px;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.7;
+  tab-size: 4;
+  /* Shiki sets an inline background; the frame owns it. */
+  background: transparent !important;
+}
+
+.pre:focus-visible {
+  outline-offset: -2px;
+}
+
+/* ---------- note ---------- */
+
+.note {
+  margin: 32px 0;
+  padding: 18px 20px;
+  border: 1px dashed var(--accent);
+}
+
+.noteLabel {
+  margin-bottom: 6px;
+  color: var(--accent);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+}
+
+.noteBody {
+  font-family: var(--font-prose);
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.noteBody > * + * {
+  margin-top: 12px;
+}
+
+/* ---------- figure ---------- */
+
+.figure {
+  margin: 32px 0;
+}
+
+.figureImg {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: var(--bg-sunk);
+  border: 1px solid var(--line-2);
+}
+
+.figcaption {
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--dim);
+  letter-spacing: 0.04em;
+}
+
+/* ---------- hypotheses ---------- */
+
+.hypotheses {
+  margin: 0 0 22px;
+}
+
+.hypotheses ol {
+  counter-reset: hypothesis;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-prose);
+  font-size: 18px;
+  line-height: 1.7;
+}
+
+.hypotheses li {
+  counter-increment: hypothesis;
+  position: relative;
+  /* label column + 14px gap; not flex, so inline markup inside items keeps flowing */
+  padding-left: calc(3ch + 14px);
+}
+
+.hypotheses li + li {
+  margin-top: 12px;
+}
+
+.hypotheses li::before {
+  content: 'H' counter(hypothesis);
+  position: absolute;
+  left: 0;
+  top: 3px;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--accent);
+}
+
+.hypotheses li > p {
+  margin: 0;
+}
