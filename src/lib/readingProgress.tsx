@@ -1,29 +1,21 @@
-import { createContext, useContext, useEffect, useState, useSyncExternalStore, type ReactNode, type RefObject } from 'react';
+import { useEffect, useSyncExternalStore, type RefObject } from 'react';
 
-interface ProgressStore {
-  get: () => number;
-  set: (value: number) => void;
-  subscribe: (listener: () => void) => () => void;
+/** App-wide, so the status bar can show progress without living inside the post page. Null when nothing is tracked. */
+let value: number | null = null;
+const listeners = new Set<() => void>();
+
+function setProgress(next: number | null) {
+  if (next === value) return;
+  value = next;
+  listeners.forEach((l) => l());
 }
 
-function createProgressStore(): ProgressStore {
-  let value = 0;
-  const listeners = new Set<() => void>();
-  return {
-    get: () => value,
-    set(next) {
-      if (next === value) return;
-      value = next;
-      listeners.forEach((l) => l());
-    },
-    subscribe(listener) {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    },
-  };
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
 }
 
-const ProgressContext = createContext<ProgressStore | null>(null);
+const getProgress = () => value;
 
 /** Percentage (0–100) of `target` scrolled through: 0 when its top reaches the viewport top, 100 when its bottom reaches the viewport bottom. */
 export function measureProgress(rect: { top: number; height: number }, viewportHeight: number): number {
@@ -32,20 +24,14 @@ export function measureProgress(rect: { top: number; height: number }, viewportH
   return Math.round(Math.min(1, Math.max(0, -rect.top / scrollable)) * 100);
 }
 
-/**
- * Tracks reading progress through `target` and exposes it to any
- * descendant via `useReadingProgress()` — without re-rendering the provider's
- * subtree on scroll.
- */
-export function ReadingProgressProvider({ target, children }: { target: RefObject<HTMLElement | null>; children: ReactNode }) {
-  const [store] = useState(createProgressStore);
-
+/** Tracks reading progress through `target` while the calling component is mounted, without re-rendering it on scroll. */
+export function useTrackReading(target: RefObject<HTMLElement | null>): void {
   useEffect(() => {
     let frame = 0;
     const update = () => {
       frame = 0;
       const el = target.current;
-      if (el) store.set(measureProgress(el.getBoundingClientRect(), window.innerHeight));
+      if (el) setProgress(measureProgress(el.getBoundingClientRect(), window.innerHeight));
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -60,17 +46,12 @@ export function ReadingProgressProvider({ target, children }: { target: RefObjec
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
       ro.disconnect();
+      setProgress(null);
     };
-  }, [store, target]);
-
-  return <ProgressContext.Provider value={store}>{children}</ProgressContext.Provider>;
+  }, [target]);
 }
 
-const noopSubscribe = () => () => {};
-const nullValue = () => null;
-
-/** Current reading progress (0–100), or null outside a ReadingProgressProvider. */
+/** Current reading progress (0–100), or null when no article is being tracked. */
 export function useReadingProgress(): number | null {
-  const store = useContext(ProgressContext);
-  return useSyncExternalStore(store?.subscribe ?? noopSubscribe, store?.get ?? nullValue, store?.get ?? nullValue);
+  return useSyncExternalStore(subscribe, getProgress, getProgress);
 }

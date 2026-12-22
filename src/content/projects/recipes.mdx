@@ -1,0 +1,30 @@
+---
+title: recipes
+summary: "A recipe box for two. Paste a TikTok, a reel, a YouTube video or a blog link, and get the recipe written down."
+date: 2026-12-19
+section: featured
+status: active
+role: solo
+stack: [typescript, next.js, gemini, supabase, python, yt-dlp]
+---
+
+Good recipes turn up in short videos, where the amounts are half in the caption, half spoken and half on screen. Paste the link here and the app writes the recipe down. You check the draft, fix anything that's off, and save it.
+
+It's a private app for two people, so there's no public demo.
+
+## what it does
+
+- **Import from almost anywhere:** TikTok, Instagram, YouTube and recipe blogs.
+- **Flags what it isn't sure about.** Uncertain amounts come back with a note, and the review screen highlights them.
+- **Made for cooking from:** ingredients you can tick off, step timers and an "i made this!" button.
+- **A library** with folders, filters and search.
+
+## how it works
+
+A Python function fetches the video and uploads it to Gemini, which reads the caption, listens to the audio and reads the text on screen. It returns a structured draft that the Next.js app streams back as it works. For blogs, the app reads the page directly.
+
+Recipes live in Supabase, with row-level security so each person sees only their own.
+
+## a detail I like
+
+Each upload is named after the video itself, so share links, short links and tracking parameters all lead to the same file. If a video was imported recently, or someone else is importing it right now, the app reuses that upload instead of fetching it again. An import costs about two cents.

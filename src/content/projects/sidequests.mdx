@@ -1,0 +1,29 @@
+---
+title: sidequests
+summary: An iPhone app for the hours you didn't plan. Say when you need to be back and what you're in the mood for, and it builds a timed plan of things nearby.
+date: 2026-09-25
+end: 2026-09-27
+section: featured
+status: shipped
+role: compatibility model, inference + agentic checkout
+team: [Karthik, two others]
+context: HackGT 13
+award: Best Use of MongoDB
+stack: [python, fastapi, qwen3, hugging face, stripe, mongodb, go, swiftui]
+metric: { value: "0.70", label: "rank correlation on 1,000 unseen users, vs 0.50 for a tuned baseline" }
+links:
+  - { label: github.com/karthiksing05/HackGT-13-Proj, href: "https://github.com/karthiksing05/HackGT-13-Proj" }
+  - { label: training report, href: "https://wandb.ai/karthiksing05-Independent/sidequestz-compatibility/reports/SideQuestz-Compatibility-Classifier-Training-and-Results--VmlldzoxODAxMDEwMQ" }
+---
+
+Tell SideQuests where you are, when you need to be back and what you feel like doing. It plans a timed route through nearby events and places, with the travel in between. You can keep a plan private, share it with friends, or post it for people nearby to join.
+
+## my part
+
+- **Predicting what you'll like.** I trained a small model (1.9M parameters) that compares a person with an activity, using Qwen3 text embeddings of both. On 1,000 users it had never seen, its rankings matched their preferences with a Spearman correlation of 0.70, up from 0.50 for a tuned baseline.
+- **Making it fast.** A FastAPI service scores activities in batches in under 8 ms on a CPU, and Jev, a decision model, can re-rank the results.
+- **Letting an agent buy the tickets.** Checkout runs through Stripe and Visa's agent payment protocol, and the agent has to stay within a budget you set. At the hackathon it bought from a test store with test payments.
+
+## how it fits together
+
+A SwiftUI app talks to a Go API. The API pulls candidate activities from MongoDB, asks the model to score them, then solves for an itinerary that fits your time.

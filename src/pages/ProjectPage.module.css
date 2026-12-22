@@ -1,0 +1,98 @@
+.statusLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 18px;
+  margin-bottom: 20px;
+  font-size: 12px;
+}
+
+.award {
+  color: var(--accent);
+}
+
+.metric {
+  color: var(--dim);
+}
+
+.metric strong {
+  color: var(--accent);
+}
+
+.cover {
+  width: 100%;
+  height: auto;
+  margin-top: 40px;
+  border: 1px solid var(--line);
+  background: var(--bg-sunk);
+}
+
+/* Article first; the facts column sits beside it when there's room, below it otherwise. */
+.layout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 40px 64px;
+  align-items: flex-start;
+  padding-top: 40px;
+}
+
+.layout > article {
+  flex: 1 1 520px;
+}
+
+.facts {
+  flex: 0 1 240px;
+  display: grid;
+  gap: 28px;
+  font-size: 13px;
+}
+
+@container (min-width: 900px) {
+  .facts {
+    position: sticky;
+    top: 24px;
+  }
+}
+
+.factsHeading {
+  margin-bottom: 8px;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+.factsList {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.link {
+  display: inline-block;
+  padding: 4px 0;
+  overflow-wrap: anywhere;
+  color: var(--text);
+  text-underline-offset: 3px;
+}
+
+.link:hover {
+  color: var(--accent);
+}
+
+.stack {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.stack li {
+  padding: 2px 8px;
+  border: 1px solid var(--line-2);
+  font-size: 12px;
+  color: var(--num);
+}

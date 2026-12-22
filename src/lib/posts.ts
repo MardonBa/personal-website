@@ -36,7 +36,7 @@ const modules = import.meta.glob<PostModule>('../content/posts/*.mdx', { eager: 
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
-function toIsoDate(value: unknown): string | undefined {
+export function toIsoDate(value: unknown): string | undefined {
   if (value instanceof Date) return value.toISOString().slice(0, 10);
   if (typeof value === 'string' && ISO_DATE.test(value)) return value;
   return undefined;

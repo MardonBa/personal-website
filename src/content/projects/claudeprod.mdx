@@ -1,0 +1,43 @@
+---
+title: claudeprod
+summary: Claude Code on Meta Ray-Ban Display glasses. Watch every session live, approve commands with a swipe, and reply by voice.
+date: 2026-11-13
+section: featured
+status: active
+role: relay, session tracking, approvals UI
+team: [Karthik]
+stack: [typescript, node, claude code hooks, swift, tailscale]
+links:
+  - { label: github.com/karthiksing05/karthik-meta-display-os, href: "https://github.com/karthiksing05/karthik-meta-display-os" }
+---
+
+Coding agents spend a lot of time waiting on you: a command to approve, a question to answer, a plan to sign off. ClaudeProd puts those moments on Meta Ray-Ban Display glasses, so you can keep a session moving without going back to your laptop.
+
+## what it does
+
+- **Every session in one place.** The ones it starts, the ones already running in a terminal, VS Code, Zed or the Claude desktop app, and the ones on machines you SSH into. Each shows a live feed and how full its context window is.
+- **Approvals with a swipe.** Swipe right to approve, left to deny, down to always allow that command.
+- **Replies by voice or a pinch.** Dictate a reply, or send a quick phrase (*continue*, *lgtm*, *elaborate*) with one pinch. Your laptop stays in sync, because a reply from the glasses continues the same session.
+- **"How's everything going?"** Ask it, then swipe through a status card per session, written by that session, with the ones waiting on you first.
+
+<Figure src="/projects/claudeprod/session.png" num={1} width={600} height={600} caption="A session on the glasses: the latest exchange, a pending command, and one-pinch replies." />
+
+## how it works
+
+Three parts:
+
+1. **A 600×600 web app** that runs on the glasses.
+2. **A relay** on your Mac that runs and watches the Claude Code sessions, and serves the app over HTTPS through Tailscale or a Cloudflare tunnel.
+3. **A menu bar app** that installs the Claude Code hooks, builds the glasses app, opens the tunnel and starts the relay.
+
+## my part
+
+Karthik started the project. I worked mostly on the relay, plus the glasses screens that go with it:
+
+- **Tracking sessions it didn't start**: sessions open in Zed and in the Claude desktop app, and sessions in other coding agents, with hooks so their approvals and messages reach the glasses.
+- **The question and approval screens**: option descriptions, multi-select questions, progress through multi-part questions, plan approval, and start options for new sessions.
+- **Fixes from real use**: signing the menu bar app outside the repo so it builds when the code lives in iCloud Drive, and a clear message when a session's folder has been deleted.
+
+<Figure src="/projects/claudeprod/approval.png" num={2} width={600} height={600} caption="An approval card: swipe right to approve, left to deny, down to always allow." />
+
+{/* TODO: say what it's like to actually use, and anything you learned building for a 600×600 display. */}

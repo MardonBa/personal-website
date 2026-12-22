@@ -1,0 +1,70 @@
+.main {
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: 56px var(--gutter) 72px;
+}
+
+.fetch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 32px 56px;
+}
+
+.banner {
+  margin: 0;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: clamp(9px, 3cqw, 15px);
+  line-height: 1.15;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 2px 20px;
+}
+
+.facts dt {
+  color: var(--accent);
+}
+
+.facts a {
+  display: inline-block;
+  text-underline-offset: 3px;
+}
+
+.facts a:hover {
+  color: var(--accent);
+}
+
+.try {
+  margin-top: 48px;
+}
+
+.try ul {
+  list-style: none;
+  margin-top: 12px;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.try button {
+  min-height: var(--hit);
+  padding: 0 16px;
+  background: none;
+  border: 1px solid var(--line-2);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.try button span {
+  color: var(--ok);
+}
+
+.try button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}

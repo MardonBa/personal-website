@@ -1,0 +1,48 @@
+---
+title: personalect
+summary: Rewrites AI-generated text so it sounds like you. I built the product backend and the GPU inference service around Karthik's research model.
+date: 2026-10-02
+section: featured
+status: active
+role: backend, inference serving + web app
+team: [Karthik]
+stack: [python, fastapi, mongodb, modal, pytorch, qwen, next.js]
+metric: { value: "0.58", label: "voice-match score on new users, vs 0.35 for a generic humanizer" }
+links:
+  - { label: research repo, href: "https://github.com/karthiksing05/persona-translation" }
+  - { label: backend repo, href: "https://github.com/personalect/backend" }
+---
+
+AI-written text sounds generic. Personalect takes a draft and a few things you've written, and rewrites the draft so it says the same thing in your voice and doesn't read as AI.
+
+## the research (Karthik's)
+
+Karthik ran the modelling work: five competing architectures on one backbone (Qwen2.5-7B with LoRA), one dataset and one scoring protocol. Every early version learned to ignore the persona it was given. The recipe that finally worked was to distil a backbone from a model that reads three of the user's texts, freeze it, and give each user a small learned persona. All five approaches then cleared the bar.
+
+The bar is an authorship-matching score (LUAR MRR). The best approaches score about 0.58 on users the model has never seen. A generic AI "humanizer" scores 0.35, and the person's own writing 0.76.
+
+## my part: making it a product
+
+I built the backend, the inference service and the Next.js web app around the research code.
+
+### the backend
+
+A FastAPI service with MongoDB behind the web app (and later a Chrome extension and an MCP server). It owns accounts, voices, rewrites and credits.
+
+- **Voices:** you upload 3–10 samples of at least 150 words. The encode runs in the background. Updating a voice builds the new version alongside the old one, which keeps working until the new one is ready.
+- **Rewrites stream** as newline-delimited JSON. Failures before the first word are retried up to three times. A failure after text has streamed ends the stream cleanly, because the app has no way to start over mid-draft.
+- **Credits are held, then settled:** a rewrite holds an estimated cost, charges the real token count at the end, and refunds the rest.
+- **Concurrency limits** of two rewrites per user plus a global cap, stored as MongoDB rows with a TTL index so a crashed request can't leak a slot.
+- **Voices are tied to a model version**, so deploying a new model asks users to rebuild instead of serving a persona the model can't read.
+
+### the inference service
+
+A GPU service on Modal (`serve/` in the research repo). Only the backend can call it.
+
+- `encode` turns 1–10 texts into a persona. The texts themselves are never stored or logged.
+- `rewrite` streams the draft token by token over Server-Sent Events, on an H100 running the long-form model.
+- **It imports the research code instead of copying it**, and the streamed text is tested to equal the research output exactly. The one change to the research code is an optional streaming hook.
+- **One request on the GPU at a time**, with a bounded queue. Past that it answers 503 before any output, and the backend retries with backoff.
+- **Long drafts are chunked** at paragraph, then sentence, boundaries, decoded as one batch and streamed in order.
+
+{/* TODO: link the live app once it's public, and add a screenshot of a rewrite. */}

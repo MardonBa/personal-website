@@ -1,0 +1,32 @@
+---
+title: curios
+summary: Describe a tiny game in a sentence, and an AI builds it for your group chat or event in about half a minute.
+date: 2026-11
+section: featured
+status: shipped
+role: authoring system + shared test harness
+team: [teammates]
+context: Meta Hackathon (invite-only)
+award: 1st overall
+stack: [javascript, muse, rust, webassembly, swiftui]
+metric: { value: "28 s", label: "median from sentence to playable game (formula bench)" }
+---
+
+Curios lets anyone make a small game for their Facebook Group or Event by describing it in a sentence. Muse, Meta's model, writes the game, and our system checks that it's playable before anyone sees it. It won first place overall.
+
+## my part: helping the model write good games
+
+Asking a model for a whole game from nothing is slow, and the result often breaks. I designed the system Muse writes against instead: 47 tested building blocks covering boards, words, movement, story and social play, plus an expander that turns them into full engine games.
+
+- **Faster:** a median of 28 seconds from sentence to game with the building blocks. Writing one from scratch took 99 seconds.
+- **Reliable:** 12 of 12 games passed the quality gate.
+
+## checking the games with bots
+
+I co-developed the harness that decides whether a game is good enough to ship.
+
+- **Bots play every game first,** using eight player profiles matched to the genre.
+- **A separate stage handles the visual art.**
+- **Games run on a deterministic 60 Hz engine** in Rust and WebAssembly. The same inputs always give the same result, so a replay can be verified in about 4 ms.
+
+We also shipped live sync and sharing through Messenger.

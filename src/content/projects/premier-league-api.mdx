@@ -1,0 +1,14 @@
+---
+title: premier-league-api
+summary: "An API for Premier League tables, clubs, players, matches and stats, scraped from the official site."
+date: 2025-09-18
+end: 2025-10-28
+section: more
+status: shipped
+role: solo
+stack: [python, fastapi, playwright, redis]
+links:
+  - { label: github.com/MardonBa/Premier-League-API, href: "https://github.com/MardonBa/Premier-League-API" }
+---
+
+A FastAPI service that reads premierleague.com with a headless browser and returns the data as JSON: the table, clubs, players, matches, and current and all-time stat rankings. Redis enforces a rate limit across every route.

@@ -2,7 +2,7 @@
 
 Bayan's personal site: a dark terminal/console aesthetic with an amber accent and a German rail "departure board" motif on the blog. Built with React 19, Vite, TypeScript and React Router. Blog posts are MDX files, syntax-highlighted with Shiki at build time.
 
-The blog post page (`/blog/:slug`) is complete. Home, the blog index, projects and contact are placeholder pages for now, built on the shared header and footer.
+Everything works by clicking or by typing. A shell is docked at the bottom of every page: `cd projects` goes to the projects page, and clicking a link logs the `cd` it amounts to.
 
 ## Requirements
 
@@ -20,8 +20,6 @@ Start the dev server at http://localhost:5173 (pass `-- --port <n>` to use a dif
 ```bash
 npm run dev
 ```
-
-Then open a post, e.g. http://localhost:5173/blog/pre-registering-interp.
 
 Other scripts:
 
@@ -71,7 +69,19 @@ stages = ["sft", "dpo", "rlvr"]
 - Put post images in `public/blog/<slug>/`. `Figure` defaults to 1280×720 (16:9); pass `width`/`height` if yours differ.
 - Frontmatter is validated when the site loads; a missing or malformed field throws an error naming the file.
 
-`src/content/posts/pre-registering-interp.mdx` uses every component and is a good reference. The other two posts in that folder are placeholders so the "next departures" board has neighbors. Replace or delete them.
+There are no posts yet, so `/blog` says it's empty. It switches to the list once you add one. For a sample that uses every component, run `git show dc77268:src/content/posts/pre-registering-interp.mdx`.
+
+## Adding a project
+
+Add `src/content/projects/<slug>.mdx`. The fields are documented on `ProjectFrontmatter` in `src/lib/projects.ts`. `section` decides where it appears: `featured` (tiles, also on the home page), `research` or `more` (rows).
+
+## The terminal
+
+Commands: `ls`, `cd`, `open` / `cat` / `less`, `find` / `grep`, `repo`, `back`, `pwd`, `whoami`, `history`, `clear`, `help`. Tab completes and the arrow keys recall history.
+
+- `src/lib/terminal.ts` is the shell itself: path resolution, commands and completion, with no DOM code. Add a command in `run`, then list it in `COMMANDS` and `HELP`.
+- `src/lib/site.ts` builds the file tree from the posts and projects, so new content is reachable without extra work.
+- `src/components/Terminal.tsx` renders the dock and does the navigation.
 
 ## Project layout
 
@@ -80,11 +90,12 @@ plugins/
   remark-post-meta.ts   heading IDs, section numbers, TOC, read time, drop cap
   shiki.ts              code theme built from the CSS design tokens
 src/
-  components/           SiteHeader, SiteFooter, PageShell (shared by all pages)
+  components/           SiteHeader, PageShell, Terminal (shared by all pages)
   content/posts/        MDX posts
-  lib/                  posts (getAllPosts, neighbors), reading progress, scroll-spy
+  content/projects/     MDX projects
+  lib/                  posts, projects, the shell and its file tree, reading progress, scroll-spy
   mdx/                  components available in MDX (code blocks, Note, Figure, Hypotheses)
-  pages/                PostPage plus placeholder pages
+  pages/                one file per page
   styles/global.css     design tokens and base styles
 ```
 
@@ -92,6 +103,6 @@ Colors, fonts and spacing are CSS custom properties in `src/styles/global.css`. 
 
 ## Deploying
 
-`npm run build` outputs a static single-page app to `dist/`. The host must rewrite unknown paths to `index.html` so routes like `/blog/<slug>` work on reload.
+`npm run build` outputs a static single-page app to `dist/`. The host must rewrite unknown paths to `index.html` so routes like `/blog/<slug>` work on reload. `vercel.json` does this on Vercel.
 
 Page titles and Open Graph tags are added by JavaScript after the page loads. Search engines and link previews that don't run JavaScript won't see them unless the site is prerendered.

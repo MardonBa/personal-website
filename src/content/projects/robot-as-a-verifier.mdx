@@ -1,0 +1,65 @@
+---
+title: robot-as-a-verifier
+summary: A low-cost robot arm that tests a hardware prototype against its manual, writes bug reports with force traces, and fixes the CAD. A fix only counts if the retest scores higher.
+date: 2026-11-07
+section: featured
+status: active
+role: CAD analyst + appliance readout
+team: [Karthik, Joseph, Max]
+context: MakeCU 2026, Columbia
+award: Creativity track winner
+stack: [python, mujoco, cadquery, onshape, owlv2, sam 2.1, mcp, arduino, react]
+metric: { value: "96%", label: "of tests passed on 16 devices it was never tuned on (sim)" }
+links:
+  - { label: github.com/karthiksing05/robot-as-a-verifier, href: "https://github.com/karthiksing05/robot-as-a-verifier" }
+cover:
+  src: /projects/robot-as-a-verifier/pipeline_strip.jpg
+  alt: "The pipeline in simulation, frame by frame: survey, scan, segment, map, touch, plan, test, report."
+  width: 1920
+  height: 546
+---
+
+AI got faster at math once proof checkers could score every attempt automatically. Hardware has nothing like that. Someone presses a prototype, writes "button 2 feels sticky", and a week later a designer guesses at a fix in CAD and reprints. We spent MakeCU building the missing verifier: a robot that tests the real object, writes evidence you can trace, and scores every revision on the same tests.
+
+## what it does
+
+You give it a product, its instruction manual and, if you have one, its CAD. An SO-101 arm with a $19 wrist camera then:
+
+1. **Finds the controls itself.** OWLv2 proposes parts, SAM 2.1 outlines them, a plane sweep over nearby photos gives heights, and a touch pins each one down. No CAD or fiducial tags needed.
+2. **Plans from the manual.** A model turns the manual into steps. A person approves before anything moves.
+3. **Tests with force.** `press`, `flip`, `turn`, `hook_pull`, `pick`, `place`, each capped at 15 N. Every step ends on force and on what the appliance itself reports over Wi-Fi.
+4. **Traces failures to the CAD.** An analyst agent finds the root cause in the geometry, edits only the faulty part, and has to pass geometry checks. A person approves.
+5. **Retests.** Same plan on the new revision. The reward is control coverage × pass rate, recomputable from the logs.
+
+One rule held it together: **the model thinks, code moves, sensors decide.** The LLM can plan, steer and explain, but it can't move a joint, can't override a verdict, and can't approve its own patch. It reaches the robot through seven MCP tools, and none of them moves a joint.
+
+<Figure src="/projects/robot-as-a-verifier/stage_7_test.jpg" num={1} caption="Testing a device it has never seen, in simulation: the test plan, the wrist camera's view of button_2, and the contact force." />
+
+## my part: the CAD loop
+
+I built the half of the loop that turns a finding into a fix.
+
+- **An offline CAD analyst.** Onshape's free tier locked us out of one endpoint for 20 hours mid-event, so I let the analyst design new geometry by writing CadQuery code instead. Each finding gets its own workspace. The code runs in a separate process with an import allowlist and a time limit, and the same robot-centred checks judge the result. On the centrifuge's three findings it fixed all three blind (a stop bore, a well bore and a new hook lip) for about $0.97.
+- **Closing the loop from a real run.** Findings from the planner's runs used to end at the report. I matched them to CAD controls by position, sent them to the analyst, swapped the patched solids into the simulated device, and derived each button's travel from the new geometry. That needed a fit model: a sliding fit under 0.3 mm per side binds at 0.1 mm, which reproduced every hand-authored button travel across three devices.
+- **Reading the appliance over Wi-Fi.** The appliances' Arduino boards now POST their sensor state to the robot server, behind a key that's deliberately different from the one that moves the arm.
+
+The project's headline result came from the CAD side. The robot found that a tube in well A of our mock centrifuge stopped 8.15 mm above its seat. The analyst traced it to a bore 0.4 mm too narrow, widened it and added a 45° lead-in (14 tool calls, 102 seconds, $0.43). On retest the tube seated within 0.97 mm. The analyst never saw the designer's own fix and landed within 0.2 mm of it.
+
+<Figure src="/projects/robot-as-a-verifier/stage_3_segment.jpg" num={2} caption="Perception on an unseen device: OWLv2 boxes, SAM outlines, and an orthophoto of the panel built from wrist-camera frames." />
+
+## results
+
+- **Simulation:** 110 of 115 attempted tests (96%) on 16 devices held out of all tuning, with no false failures.
+- **Full loop in sim:** on an interval timer with three planted faults, the robot found two, the CAD loop patched them, and the reward rose from 0.42 to 0.64.
+- **Real arm:** the SO-101 scans our MC-6 centrifuge panel, flips POWER, turns SPEED and presses START while the Arduino reports what changed.
+- **Not done yet:** printing a patched part and showing the score rise on the real arm.
+
+## since the hackathon
+
+We won MakeCU's Creativity track and kept going. The robot is learning to improve itself: a planning layer writes down what works in a skill book, practises changes, and keeps one only if it holds up on test cases it hasn't seen. Skills that turn out to fail silently get demoted.
+
+## what I learned
+
+Check a simulated sensor against how the real one works. Our sim said a depth camera passed 29 of 29 tests. Modelled honestly, as a stereo pair with no projector, it found 28 of 66 parts. We dropped it and designed around one cheap RGB camera.
+
+{/* TODO: add a line or two in your own words: what you'd do differently, or what surprised you. */}

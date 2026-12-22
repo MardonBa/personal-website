@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import { PageShell } from '../components/PageShell';
-import styles from './StubPage.module.css';
+import styles from './SimplePage.module.css';
 
 export function NotFoundPage() {
   return (

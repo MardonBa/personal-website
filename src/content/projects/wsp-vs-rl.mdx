@@ -1,0 +1,23 @@
+---
+title: wsp-vs-rl
+summary: Weight-space programming vs RL. Does editing a model's weights directly generalize as well as training it with RL? An under-$100 pilot.
+date: 2026-11-16
+section: research
+status: wip
+role: solo
+stack: [python, runpod, qwen3.5, claude api]
+---
+
+{/* TODO: this is at Gate 0. Expand once Gate 1 runs, and say in your own words why the question matters. */}
+
+In "Sparks of Weight-Space Programming" (Takehi, Teoh, Zhang & Khattab, 2026), a frontier model edits a small model's weights directly, using only a few dozen forward passes to inspect it. One edit removed a "loop direction" from 0.016% of Qwen3.5-0.8B's weights and took it from 7.9% to 48.1% on MATH-500.
+
+This pilot compares that kind of edit with reinforcement learning on the same model. The question is which one generalizes better, and which one overwrites more of what the model already knew.
+
+## where it is
+
+**Gate 0 is done:** a frozen 600-prompt evaluation set, probes for knowledge loss (multiple-choice likelihood with chemistry as the target domain, plus WikiText perplexity), and a check that the editor's prompt caching works.
+
+## budget
+
+The hard ceiling is $100, with $61–95 expected. Planning showed the original cost estimate was wrong: the base model loops, and about 93% of its answers hit the token limit. So I budget about 6,000–7,000 tokens per generation, not 600.
