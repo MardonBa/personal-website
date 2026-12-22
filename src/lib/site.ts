@@ -3,6 +3,8 @@ import { getAllProjects } from './projects';
 import type { FsNode } from './terminal';
 
 export const EMAIL = 'bmardon6@gatech.edu';
+/** Served from public/. */
+export const RESUME = '/bayan-mardon-resume.pdf';
 export const LINKEDIN = 'https://www.linkedin.com/in/bayan-mardon';
 export const GITHUB = 'https://github.com/MardonBa';
 

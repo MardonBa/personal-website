@@ -96,6 +96,10 @@ describe('output', () => {
     expect(run('repo chess', ctx()).external).toBe('https://example.com/chess');
     expect(run('repo', ctx('/projects/pi-video')).external).toBeUndefined();
   });
+  it('opens the resume', () => {
+    expect(run('resume', ctx('/', { resume: '/r.pdf' })).external).toBe('/r.pdf');
+    expect(run('resume', ctx()).external).toBeUndefined();
+  });
   it('handles unknown commands, blanks and clear', () => {
     expect(run('vim', ctx()).blocks[0]).toMatchObject({ kind: 'error' });
     expect(run('   ', ctx()).blocks).toEqual([]);

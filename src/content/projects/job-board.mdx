@@ -1,0 +1,18 @@
+---
+title: job-board
+summary: "A Django job board where recruiters post roles and job seekers browse and apply."
+date: 2026-09-21
+end: 2026-10-20
+section: more
+status: shipped
+role: accounts + job postings
+team: [classmates]
+context: Georgia Tech, CS 2340
+stack: [python, django, nominatim]
+---
+
+A class project with two kinds of account. Recruiters create and edit postings and message candidates; job seekers keep a profile, browse roles and apply.
+
+I set up the project, then built signup and login and the part where recruiters post and edit jobs. I also reviewed and merged teammates' pull requests.
+
+When a recruiter enters a location, the app looks up the ZIP code with Nominatim, caches the result and stores its coordinates. The posting keeps the city the recruiter typed, since one ZIP can cover more than one town.

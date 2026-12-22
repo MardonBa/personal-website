@@ -38,6 +38,8 @@ export interface ShellContext {
   /** Previous route path, for `cd -`. */
   previous?: string;
   history: string[];
+  /** URL of the resume PDF. */
+  resume?: string;
 }
 
 export interface Result {
@@ -55,12 +57,13 @@ export const HELP: { usage: string; text: string }[] = [
   { usage: 'open <name>', text: 'open a post or project from anywhere (also: cat, less)' },
   { usage: 'find <text>', text: 'search posts and projects (also: grep)' },
   { usage: 'repo', text: "open the current project's code" },
+  { usage: 'resume', text: 'open my resume (PDF)' },
   { usage: 'back', text: 'go up one level (also: q)' },
   { usage: 'pwd · whoami · history', text: 'the usual' },
   { usage: 'clear', text: 'clear the output' },
 ];
 
-const COMMANDS = ['ls', 'cd', 'open', 'cat', 'less', 'find', 'grep', 'repo', 'back', 'pwd', 'whoami', 'history', 'clear', 'help'];
+const COMMANDS = ['ls', 'cd', 'open', 'cat', 'less', 'find', 'grep', 'repo', 'resume', 'back', 'pwd', 'whoami', 'history', 'clear', 'help'];
 const PATH_COMMANDS = new Set(['ls', 'cd', 'open', 'cat', 'less']);
 
 const WHOAMI = 'bayan — software developer at TrekAI, CS student at Georgia Tech. I build AI products and the systems behind them.';
@@ -189,6 +192,8 @@ export function run(line: string, ctx: ShellContext): Result {
       if (args[0] && !node) return notFound(ctx, 'repo', args[0]);
       return node?.href ? { blocks: [{ kind: 'text', text: `opening ${node.href}` }], external: node.href } : error('repo: no public code linked here');
     }
+    case 'resume':
+      return ctx.resume ? { blocks: [{ kind: 'text', text: 'opening resume (PDF)' }], external: ctx.resume } : error('resume: not available');
     case 'pwd':
       return text(displayPath(cwd));
     case 'whoami':

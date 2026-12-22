@@ -1,5 +1,5 @@
 import { PageShell } from '../components/PageShell';
-import { EMAIL, GITHUB, LINKEDIN } from '../lib/site';
+import { EMAIL, GITHUB, LINKEDIN, RESUME } from '../lib/site';
 import styles from './SimplePage.module.css';
 
 export function ContactPage() {
@@ -22,6 +22,11 @@ export function ContactPage() {
           github{' '}
           <a href={GITHUB} className={styles.link} rel="noopener noreferrer">
             {GITHUB.replace('https://', '')}
+          </a>
+          <br />
+          resume{' '}
+          <a href={RESUME} download="Bayan-Mardon-Resume.pdf" className={styles.link}>
+            download PDF
           </a>
         </p>
       </main>

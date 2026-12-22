@@ -3,7 +3,7 @@ import { PageShell } from '../components/PageShell';
 import { useRunCommand } from '../components/Terminal';
 import { getAllPosts } from '../lib/posts';
 import { getAllProjects } from '../lib/projects';
-import { GITHUB } from '../lib/site';
+import { GITHUB, RESUME } from '../lib/site';
 import styles from './HomePage.module.css';
 import { TrekVideo } from './ExperiencePage';
 import list from './ProjectsPage.module.css';
@@ -67,6 +67,12 @@ export function HomePage() {
             <dd>
               <a href={GITHUB} rel="noopener noreferrer">
                 MardonBa
+              </a>
+            </dd>
+            <dt>resume</dt>
+            <dd>
+              <a href={RESUME} download="Bayan-Mardon-Resume.pdf">
+                download PDF
               </a>
             </dd>
           </dl>

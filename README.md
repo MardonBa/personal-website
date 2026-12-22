@@ -75,9 +75,13 @@ There are no posts yet, so `/blog` says it's empty. It switches to the list once
 
 Add `src/content/projects/<slug>.mdx`. The fields are documented on `ProjectFrontmatter` in `src/lib/projects.ts`. `section` decides where it appears: `featured` (tiles, also on the home page), `research` or `more` (rows).
 
+## The resume
+
+Replace `public/bayan-mardon-resume.pdf` to update it. Every link and the `resume` command use that file. Leave the phone number out, since the file is public.
+
 ## The terminal
 
-Commands: `ls`, `cd`, `open` / `cat` / `less`, `find` / `grep`, `repo`, `back`, `pwd`, `whoami`, `history`, `clear`, `help`. Tab completes and the arrow keys recall history.
+Commands: `ls`, `cd`, `open` / `cat` / `less`, `find` / `grep`, `repo`, `resume`, `back`, `pwd`, `whoami`, `history`, `clear`, `help`. Tab completes and the arrow keys recall history.
 
 - `src/lib/terminal.ts` is the shell itself: path resolution, commands and completion, with no DOM code. Add a command in `run`, then list it in `COMMANDS` and `HELP`.
 - `src/lib/site.ts` builds the file tree from the posts and projects, so new content is reachable without extra work.

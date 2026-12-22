@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import { PageShell } from '../components/PageShell';
+import { RESUME } from '../lib/site';
 import styles from './ExperiencePage.module.css';
 import list from './ProjectsPage.module.css';
 
@@ -62,6 +63,11 @@ export function ExperiencePage() {
       <main className={list.main}>
         <header className={list.header}>
           <h1 className={list.title}>~/experience</h1>
+          <p>
+            <a href={RESUME} download="Bayan-Mardon-Resume.pdf" className={styles.more}>
+              ↓ download my resume (PDF)
+            </a>
+          </p>
         </header>
 
         <div className={styles.job}>

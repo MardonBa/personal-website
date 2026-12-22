@@ -1,0 +1,31 @@
+---
+title: buildbench
+summary: "A RAG chatbot for building your own PC. It answers only from its own sources, cites them, and has a 3D assembly guide for the parts you picked."
+date: 2026-11-03
+end: 2026-12-07
+section: featured
+status: shipped
+role: app setup, hosting + the 3D assembly guide
+team: [classmates]
+context: Georgia Tech, CS 2340
+stack: [python, django, gemini, postgres, three.js, vercel]
+links:
+  - { label: live site, href: "https://cs-2340-project-3.vercel.app" }
+  - { label: 3D assembly guide, href: "https://cs-2340-project-3.vercel.app/build/" }
+---
+
+Ask Buildbench a question about building a PC and it answers from a set of articles and spec pages an admin has loaded, with a numbered citation for each source it used. If the sources don't cover the question, it's told to say so.
+
+## how an answer gets made
+
+1. **Load.** Each source page is stripped down to its text and cut into chunks of about 2,000 characters, with 250 of overlap.
+2. **Route.** A small Gemini model reads the question and the last two messages. It picks a category, decides whether this is a new question or a follow-up, and writes the search query. That's how "why?" still finds the right pages.
+3. **Retrieve.** TF-IDF ranks the chunks against that query. It matches words and two-word phrases, not meaning, so synonyms can slip past it.
+4. **Generate.** The best chunks go to Gemini, which is told to answer only from them. Only the sources the answer cites are shown under it.
+
+## my part
+
+- **The 3D assembly guide.** You pick your parts and get steps for that build, each with a Three.js animation. I modelled the CPU pins and sockets to match the real ones, because that's an easy place to go wrong.
+- **Setup and hosting.** I scaffolded the Django chat app, got it running on Vercel, moved it to hosted Postgres, and put limits on how much a knowledge base reload does at once.
+- **Cleaner sources.** I stripped the reference lists, navigation boxes and page chrome out of Wikipedia pages, and fixed words running together in minified HTML.
+- **Clear failures.** When Gemini times out or is overloaded, the chat says so.

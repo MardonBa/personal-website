@@ -12,7 +12,7 @@ import {
 } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { useReadingProgress } from '../lib/readingProgress';
-import { siteRoot } from '../lib/site';
+import { RESUME, siteRoot } from '../lib/site';
 import { complete, displayPath, HELP, run, type Block } from '../lib/terminal';
 import { NAV_ITEMS } from './nav';
 import styles from './Terminal.module.css';
@@ -133,7 +133,7 @@ export function Terminal({ children }: { children: ReactNode }) {
       historyAt.current = history.current.length;
       setEcho('');
 
-      const result = run(line, { root: siteRoot, cwd: here, previous: previous.current, history: history.current });
+      const result = run(line, { root: siteRoot, cwd: here, previous: previous.current, history: history.current, resume: RESUME });
       if (result.clear) {
         setLog([]);
         setOpen(false);
