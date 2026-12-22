@@ -1,0 +1,25 @@
+---
+title: skills-harness
+summary: "A robotics agent harness and self-evolving skill system: deterministic SDK skills first, an immutable safety kernel underneath, and eval-gated evolution offline."
+date: 2026-12-22
+section: research
+status: wip
+role: solo
+stack: [python, mujoco, pydantic, llm agents]
+---
+
+Built out of the patterns from [robot-as-a-verifier](/projects/robot-as-a-verifier), this is a general robotics-control harness where an LLM plans over a thin set of primitives, repeated wins crystallize into deterministic skills, and every change to the skill library has to clear offline eval gates before it can run.
+
+## the architecture
+
+The system is split into five layers with a hard package boundary between the safety kernel and everything the agent can touch:
+
+- **Layer 0 — Immutable safety kernel:** workspace bounds, collision checks, force/torque/jerk caps, guarded motion, and one unified transport for MuJoCo/Isaac sim and the real arm. Read-only to the LLM and evolution loops.
+- **Layer 1 — Uniform skill contract & System 1:** every skill—SDK script, compiled procedure skeleton (`Checkbook`), or narrow learned micro-policy—implements the same typed contract with preconditions and postconditions. A local `SkillBook` handles routine reactive decisions without calling the LLM.
+- **Layer 2 — Thin System 2 planner:** a minimal prompt with raw SDK primitives and a lazy-loaded skill index, invoked only for novel tasks or explicit System-2-only zones.
+- **Layer 3 — Offline, eval-gated evolution:** distills deterministic rules from System 2 escalations (with a real-rig veto), tunes whitelisted constants in sim, synthesizes composite SDK scripts from traces, prunes stale skills, and escalates to trained micro-policies only where code provably fails.
+- **Layer 4 — SkillOps:** append-only trace storage, silent-error attribution in sim, shadow auditing on the real arm, and statistical demotion when a skill or rule degrades.
+
+## where it is
+
+The five-layer architecture, package boundaries, and phased build plan are written up. Next is **Phase 1**: building `contracts/` and the sim-first `kernel/` with hard safety envelopes and structured sensor verdicts, then wiring up a minimal System 2 agent loop that solves 3–5 end-to-end arm tasks with zero safety violations.
