@@ -1,0 +1,225 @@
+.main {
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: 48px var(--gutter) 72px;
+}
+
+.header {
+  padding-bottom: 32px;
+}
+
+.title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(48px, 8cqw, 88px);
+  line-height: 0.95;
+  color: var(--accent);
+}
+
+.toolbar {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--dim);
+}
+
+.sectionHeading {
+  margin-bottom: 26px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--dim);
+}
+
+/* ---------- status ---------- */
+
+.status {
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.status-shipped {
+  color: var(--num);
+}
+
+.status-active {
+  color: var(--ok);
+}
+
+.status-wip {
+  color: var(--accent);
+}
+
+.status-paused {
+  color: var(--dim);
+}
+
+/* ---------- featured tiles ---------- */
+
+.tiles {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 30px 16px;
+}
+
+.tileItem {
+  display: flex;
+}
+
+.tile {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 220px;
+  padding: 22px 16px 12px;
+  border: 1px solid var(--line-2);
+  color: var(--text);
+  text-decoration: none;
+  transition: border-color 80ms;
+}
+
+.tile:hover,
+.tile:focus-visible {
+  border-color: var(--accent);
+  background: rgba(255, 178, 63, 0.04);
+}
+
+.tile:hover .tileTitle,
+.tile:focus-visible .tileTitle {
+  color: var(--accent);
+}
+
+.tile:hover .tl,
+.tile:focus-visible .tl {
+  color: var(--bg);
+  background: var(--accent);
+}
+
+.tl,
+.tr {
+  position: absolute;
+  top: -0.8em;
+  padding: 0 6px;
+  background: var(--bg);
+  font-size: 12px;
+}
+
+.tl {
+  left: 10px;
+  color: var(--dim);
+}
+
+.tr {
+  right: 10px;
+}
+
+.tileTitle {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 28px;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.tileSummary {
+  font-size: 13px;
+  color: var(--dim);
+}
+
+.award {
+  font-size: 12px;
+  color: var(--accent);
+}
+
+.tileMetric {
+  font-size: 12px;
+  color: var(--dim);
+}
+
+.metricValue {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.tileMeta {
+  margin-top: auto;
+  padding-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 8px;
+  border-top: 1px dashed var(--line);
+  font-size: 12px;
+  color: var(--dim);
+}
+
+/* ---------- research board ---------- */
+
+.board {
+  margin-top: 64px;
+  border: 1px solid var(--line);
+  background: var(--bg-sunk);
+}
+
+.boardHeading {
+  padding: 10px 18px;
+  border-bottom: 1px solid var(--line);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  color: var(--dim);
+}
+
+.boardList {
+  list-style: none;
+  padding: 0;
+}
+
+.boardList li + li {
+  border-top: 1px solid var(--row-line);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+  min-height: var(--hit);
+  padding: 16px 18px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.row:hover .rowTitle {
+  color: var(--accent);
+}
+
+.row:focus-visible {
+  outline-offset: -2px;
+}
+
+.rowDate {
+  flex: 0 0 104px;
+  font-size: 13px;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.rowBody {
+  flex: 1 1 300px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.rowSummary {
+  font-size: 13px;
+  color: var(--dim);
+}

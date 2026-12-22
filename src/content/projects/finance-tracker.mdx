@@ -1,0 +1,22 @@
+---
+title: finance-tracker
+summary: "A personal macOS app that pulls in bank and investment data, tracks budgets and goals, and answers questions about spending with Claude."
+date: 2026-11-17
+section: more
+status: active
+role: solo
+stack: [typescript, tauri, react, cloudflare workers, d1, plaid, claude api]
+links:
+  - { label: github.com/MardonBa/finance-tracking, href: "https://github.com/MardonBa/finance-tracking" }
+---
+
+A Mac app for my own money: where it comes from, where it goes, and whether I'm on track for my goals. Bank and investment data comes in read-only through Plaid.
+
+## how it's put together
+
+- **Desktop app:** Tauri 2 with React and TypeScript, and a thin Rust shell.
+- **Backend:** Cloudflare Workers with a D1 database. It's the only place data is stored, so bank tokens and API keys never reach the desktop app.
+- **Shared core:** the budgeting logic is plain TypeScript, used on both sides.
+- **Questions:** Claude answers on demand by calling tools over the same data the app shows, so it isn't doing arithmetic over raw transactions.
+
+I kept a decision log as I went, covering why Tauri over SwiftUI or Electron, and why Workers over running a server.

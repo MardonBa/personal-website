@@ -1,0 +1,31 @@
+---
+title: pushing-logits
+summary: Does pushing a model's next-token logits away from a contrast prompt make it better at math? A guidance experiment on a 1.7B model, run on a laptop.
+date: 2026-11-10
+section: research
+status: wip
+role: solo
+stack: [python, pytorch, mps, gsm8k, gsm-symbolic]
+---
+
+{/* TODO: the full GSM-Symbolic screen finished on Nov 10. Add the results, then write the blog post and link it here. */}
+
+In the persona project, contrastive guidance worked as pressure *away from the default*: it stopped the model copying, but it couldn't add style the weights didn't already carry. My hypothesis is that in problem solving the shared default is template reasoning, so pushing away from it should help most where the model pattern-matches (perturbed problems) and least on routine steps.
+
+## the mechanism
+
+Each problem runs as up to three prompt rows that continue the same answer, batched on one model (LFM3-1.7B-Base):
+
+- **full:** a 4-shot GSM8K prefix plus the problem.
+- **other**, the contrast: the problem hidden, its numbers perturbed, or the same problem under a paraphrasing task.
+- **hidden:** used to gate the push off on tokens the problem forces, such as its numbers.
+
+```text title="guidance"
+g = l_full + (w − 1)(l_full − l_other)
+```
+
+## keeping it honest
+
+- Every guided arm is compared with majority voting at the same compute, not only with plain sampling. A two-row guided arm costs the same as `maj:2`.
+- `w = 1` reproduces plain decoding bit-exactly, and batched decoding matches one-at-a-time decoding. Both are tested.
+- The full screen is 500 GSM-Symbolic problems per arm on an M3 MacBook Air, about an hour per arm.

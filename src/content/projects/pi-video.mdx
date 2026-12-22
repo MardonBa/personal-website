@@ -1,0 +1,15 @@
+---
+title: pi-video
+summary: "Capturing camera frames on Linux in plain C, straight from the kernel video API."
+date: 2026-11-22
+section: more
+status: wip
+role: solo
+stack: [c, v4l2, linux, docker]
+links:
+  - { label: github.com/MardonBa/pi-video, href: "https://github.com/MardonBa/pi-video" }
+---
+
+I'm writing a camera capture pipeline in C against V4L2, the Linux kernel's video interface, with no camera library in between.
+
+So far it opens the device, negotiates a 640×480 YUYV format, maps the kernel's buffers into memory and streams frames through a queue. It also lists the camera's controls and logs each frame's sequence number, timestamp and average brightness.

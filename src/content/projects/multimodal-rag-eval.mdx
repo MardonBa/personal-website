@@ -1,0 +1,34 @@
+---
+title: multimodal-rag-eval
+summary: "A reproducible benchmark for searching PDFs full of tables and charts: embed the page image, or turn it into text first? And is a reranker worth the wait?"
+date: 2026-11-27
+section: featured
+status: active
+role: benchmark, harness and web UI
+stack: [python, pytorch, postgres, pgvector, fastapi, react, modal]
+metric: { value: "191", label: "scored runs over 10,499 document pages" }
+links:
+  - { label: github.com/MardonBa/multimodal-rag-eval, href: "https://github.com/MardonBa/multimodal-rag-eval" }
+  - { label: caption dataset on Hugging Face, href: "https://huggingface.co/datasets/bmardon/vidore-v3-page-captions" }
+---
+
+To search documents full of tables and charts, you can embed each page as an image, or turn it into text first with OCR or a vision model's captions. I built a benchmark to find out which works better, and what each option costs in latency.
+
+## what I found
+
+191 scored runs over three ViDoRe v3 document sets (finance, industrial and pharmaceuticals, 10,499 pages) and BEIR SciFact. Scores are nDCG@10.
+
+- **Text beats images.** With the same embedding model, captions from a vision model beat image embeddings by 0.07 to 0.10 on finance and pharma.
+- **Hybrid search is the cheapest big gain.** Adding BM25 keyword search improved dense retrieval in all nine pairings, because it catches the exact numbers and names that embeddings miss.
+- **A cross-encoder reranker adds little on top of that.** Hybrid search on captions takes about 50 ms a query on an M3. It matches reranked pipelines that take 0.75 to 1.6 s on an A10 GPU, except on the industrial set, where the reranker gained 0.015.
+- **An LLM reranker does beat it, slowly.** Liquid d1-2B scored 0.614 on finance against 0.558 for hybrid, at about 0.8 s a query on an L40S.
+- **Rerankers can hurt.** On SciFact, where dense retrieval was already strong, both rerankers lowered the score.
+
+<Figure src="/projects/multimodal-rag-eval/run-view.png" num={1} width={1440} height={1000} caption="Inspecting one query: the gold evidence highlighted on its pages, and the reranked results below." />
+
+## keeping it honest
+
+- **Every score has a 95% bootstrap interval**, and comparisons use a paired bootstrap, so a gap that is only resampling noise is reported as noise.
+- **I checked it against published numbers.** All nine scores from the ViDoRe V3 paper fall inside my intervals, and the models rank in the same order.
+- **Runs are keyed by a hash** of their config and the pinned model and dataset versions, so repeating an experiment skips what's already built.
+- **Latency is measured per stage**, and runs on different hardware are never ranked against each other.

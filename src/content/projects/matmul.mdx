@@ -1,0 +1,21 @@
+---
+title: matmul
+summary: "Matrix multiplication in C++, made faster one idea at a time and benchmarked at each step."
+date: 2026-10-01
+section: more
+status: wip
+role: solo
+stack: [c++, cmake, google benchmark, python]
+links:
+  - { label: github.com/MardonBa/matmul-opt-and-benchmark, href: "https://github.com/MardonBa/matmul-opt-and-benchmark" }
+---
+
+Matrix multiplication is three nested loops, and how you write them matters a lot. I'm working through the optimizations by hand and measuring each one on an M3 Mac.
+
+## what I've learned so far
+
+- **Loop order alone makes a big difference.** `ikj` was the fastest of the six orders, because it walks through both matrices in memory order.
+- **`double**` matrices defeat the cache.** The rows end up scattered in memory, so I had to move to contiguous storage before tiling could help at all.
+- **Tiling only pays off at scale.** Splitting the work into blocks that fit the L1 and L2 caches didn't win until matrices reached about 2048×2048. Below that, it's extra loops for nothing.
+
+SIMD, multithreading and a comparison with an optimized BLAS are next.

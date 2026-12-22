@@ -1,0 +1,36 @@
+---
+title: smartpath-ai
+summary: Turns course PDFs into a knowledge graph that students can chat with, search and quiz themselves on. I lead the knowledge graph team.
+date: 2026-02-17
+section: featured
+status: active
+role: knowledge graph team lead
+team: [Big Data Big Impact @ GT]
+stack: [python, fastapi, neo4j, gpt-4o, pymupdf, react, react flow]
+links:
+  - { label: website repo, href: "https://github.com/gt-big-data/Smart-Path-AI" }
+  - { label: ai server repo, href: "https://github.com/ab5781/smartpathai-aiserver" }
+---
+
+Students upload lecture notes or a textbook chapter. SmartPath turns it into a graph of concepts and how they connect, then lets them chat with it, search it and take quizzes, while it tracks which concepts they've mastered.
+
+## how the graph gets built
+
+The AI server takes a PDF and:
+
+1. Extracts text and tables with pdfplumber, cropping headers and footers.
+2. Switches the whole file to Google Document AI OCR if the first page looks handwritten or scanned.
+3. Otherwise also pulls out embedded images with PyMuPDF, skipping tiny or decorative ones.
+4. Classifies the subject (math, science, English, history).
+5. **Pass 1:** chunks the text and has GPT-4o-mini return concepts and relationships as JSON.
+6. **Pass 2:** sends each image, with its page's text, to GPT-4o vision for more concepts and relationships.
+7. Merges everything into Neo4j around one central topic, and generates embeddings for search and graph-based chat.
+
+## my part
+
+I lead the knowledge graph team, which owns the pipeline above and the graph view students explore.
+
+- **Images in the graph.** I planned and built the second pass. Diagrams in course PDFs carry a lot of the content, and text-only extraction was missing it. I extract the images, skip tiny or decorative ones, and send each one to a vision model along with its page's text.
+- **The graph view sprint** (October 5–16). I planned and led a two-week sprint for four developers. I built the radial layout, the graph helpers underneath it, highlighting for the path between concepts, and search results that lead to paths, all with tests. The plan broke the work into dependency-ordered tasks with a feature freeze, QA and a demo.
+
+{/* TODO: say how the sprint went. A screenshot of the graph view would help a lot here. */}

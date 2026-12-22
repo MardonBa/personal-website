@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
 import { PageShell } from '../components/PageShell';
 import { getAllPosts, getNeighbors, getPost, type Post } from '../lib/posts';
-import { ReadingProgressProvider } from '../lib/readingProgress';
+import { useTrackReading } from '../lib/readingProgress';
 import { useScrollSpy } from '../lib/useScrollSpy';
 import { mdxComponents } from '../mdx/components';
 import { NotFoundPage } from './NotFoundPage';
@@ -92,6 +92,7 @@ function Departures({ slug }: { slug: string }) {
 function PostView({ post }: { post: Post }) {
   const articleRef = useRef<HTMLElement>(null);
   const { hash } = useLocation();
+  useTrackReading(articleRef);
   const active = useScrollSpy(useMemo(() => post.toc.map((t) => t.id), [post.toc]));
   // Scroll-spy updates re-render this view; the MDX body doesn't need to follow.
   const body = useMemo(() => <post.Content components={mdxComponents} />, [post]);
@@ -102,7 +103,7 @@ function PostView({ post }: { post: Post }) {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps -- first render of this post only
 
   return (
-    <ReadingProgressProvider target={articleRef}>
+    <>
       <PostMeta post={post} />
       <PageShell current="blog">
         <main className={styles.main}>
@@ -165,6 +166,6 @@ function PostView({ post }: { post: Post }) {
           <Departures slug={post.slug} />
         </main>
       </PageShell>
-    </ReadingProgressProvider>
+    </>
   );
 }

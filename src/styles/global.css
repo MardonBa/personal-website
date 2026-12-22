@@ -10,6 +10,7 @@
   --accent: #ffb23f;
   --ok: #8bd49a;
   --num: #7fc8f8;
+  --err: #ff7a6b;
 
   --font-display: 'VT323', 'JetBrains Mono', ui-monospace, monospace;
   --font-mono: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
@@ -66,6 +67,12 @@ figure {
 
 a {
   color: inherit;
+}
+
+/* Keeps focused controls clear of the docked terminal. Not scroll-padding on the page:
+   that makes browsers scroll whenever you type in the dock itself. */
+main :is(a, button) {
+  scroll-margin-bottom: 110px;
 }
 
 img,
