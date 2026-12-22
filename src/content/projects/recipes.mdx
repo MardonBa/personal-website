@@ -21,11 +21,15 @@ It's a private app for two people, so there's no public demo.
 - **Made for cooking from:** ingredients you can tick off, step timers and an "i made this!" button.
 - **A library** with folders, filters and search.
 
+<Figure src="/projects/recipes/library.png" num={1} width={1600} height={1000} caption="The library: a paste-a-link import card on top, folders and filters below, and a card per recipe with its source and how many times it's been made (shown with sample recipes, since the app itself is private)." />
+
 ## how it works
 
 A Python function fetches the video and uploads it to Gemini, which reads the caption, listens to the audio and reads the text on screen. It returns a structured draft that the Next.js app streams back as it works. For blogs, the app reads the page directly.
 
 Recipes live in Supabase, with row-level security so each person sees only their own.
+
+<Figure src="/projects/recipes/recipe.png" num={2} width={1600} height={1000} caption="A recipe page, made for cooking from: ingredients you can tick off, a timer on every step that needs one, and the 'i made this!' button (sample recipe)." />
 
 ## a detail I like
 
