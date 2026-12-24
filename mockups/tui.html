@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en" class="scanlines">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TUI mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=VT323&display=swap" rel="stylesheet" />
+<style>
+:root {
+  --bg: #0d0e0b; --bg-sunk: #0a0b08; --panel: #13150f;
+  --line: #2a2d24; --line-2: #3a3e33; --row-line: #1e2019;
+  --text: #dce0d2; --dim: #959a8c; --accent: #ffb23f; --ok: #8bd49a; --num: #7fc8f8; --err: #ff7a6b;
+  --font-display: 'VT323', 'JetBrains Mono', ui-monospace, monospace;
+  --font-mono: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--bg); color: var(--text);
+  font: 14px/1.55 var(--font-mono);
+  display: flex; flex-direction: column;
+}
+html.scanlines body { background-image: repeating-linear-gradient(0deg, rgba(255,255,255,.022) 0 1px, transparent 1px 3px); }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+::selection { background: var(--accent); color: var(--bg); }
+
+/* ── tmux-style top bar ─────────────────────────────── */
+.topbar {
+  display: flex; justify-content: space-between; gap: 12px;
+  padding: 4px 12px; background: var(--panel); border-bottom: 1px solid var(--line);
+  font-size: 12px; color: var(--dim); white-space: nowrap; overflow: hidden;
+}
+.topbar b { color: var(--accent); font-weight: 400; }
+
+/* ── main pane ──────────────────────────────────────── */
+.screen { flex: 1; min-height: 0; overflow-y: auto; padding: 16px; }
+.pane {
+  position: relative; max-width: 1120px; margin: 0 auto; min-height: 100%;
+  border: 1px solid var(--line-2); padding: 22px 20px 20px;
+}
+.pane > .label {
+  position: absolute; top: -0.8em; left: 14px; padding: 0 6px; background: var(--bg);
+  color: var(--accent);
+}
+.pane > .label-r { left: auto; right: 14px; color: var(--dim); }
+
+/* ── home ───────────────────────────────────────────── */
+.fetch { display: grid; grid-template-columns: auto 1fr; gap: 8px 32px; align-items: start; }
+.ascii { color: var(--accent); font: 10px/1.1 var(--font-mono); margin: 4px 0 0; text-shadow: 0 0 8px rgba(255,178,63,.35); }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 0 16px; margin: 0; }
+.kv dt { color: var(--accent); }
+.kv dd { margin: 0; }
+.kv .host { grid-column: 1 / -1; color: var(--ok); }
+.kv .rule { grid-column: 1 / -1; color: var(--line-2); }
+.swatch { display: flex; gap: 0; margin-top: 8px; grid-column: 1 / -1; }
+.swatch span { width: 22px; height: 12px; }
+.welcome { margin-top: 28px; }
+.welcome kbd { color: var(--bg); background: var(--accent); padding: 0 6px; font: inherit; }
+.dim { color: var(--dim); }
+.ok { color: var(--ok); }
+.acc { color: var(--accent); }
+.num { color: var(--num); }
+.err { color: var(--err); }
+
+.log { margin-top: 18px; display: grid; gap: 10px; }
+.log .cmd::before { content: '$ '; color: var(--ok); }
+.help { display: grid; grid-template-columns: max-content 1fr; gap: 2px 24px; margin: 4px 0 0 16px; }
+.help .c { color: var(--accent); }
+.help .h { color: var(--dim); grid-column: 1 / -1; margin-top: 8px; }
+.help .h:first-child { margin-top: 0; }
+
+/* ── tiles ──────────────────────────────────────────── */
+.toolbar { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 18px; color: var(--dim); font-size: 12px; flex-wrap: wrap; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 22px 16px; }
+.tile {
+  position: relative; text-align: left; display: flex; flex-direction: column; gap: 10px;
+  border: 1px solid var(--line-2); padding: 20px 14px 12px; min-height: 190px; background: transparent;
+  transition: border-color 80ms;
+}
+.tile .tl, .tile .tr {
+  position: absolute; top: -0.8em; padding: 0 6px; background: var(--bg); font-size: 12px;
+}
+.tile .tl { left: 10px; color: var(--dim); }
+.tile .tr { right: 10px; color: var(--dim); }
+.tile h3 { margin: 0; font: 400 26px/1.05 var(--font-display); color: var(--text); }
+.tile p { margin: 0; color: var(--dim); font-size: 13px; }
+.tile .meta { margin-top: auto; display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--dim); border-top: 1px dashed var(--line); padding-top: 8px; }
+.tile .tags span { color: var(--num); }
+.tile[aria-selected="true"] { border-color: var(--accent); background: rgba(255,178,63,.04); }
+.tile[aria-selected="true"] .tl { color: var(--bg); background: var(--accent); }
+.tile[aria-selected="true"] h3 { color: var(--accent); }
+.tile:hover { border-color: var(--dim); }
+.bar { font-size: 12px; letter-spacing: -1px; }
+.status-active { color: var(--ok); }
+.status-wip { color: var(--accent); }
+.status-archived { color: var(--dim); }
+
+/* ── reader (less-style) ────────────────────────────── */
+.reader { max-width: 72ch; }
+.reader h1 { font: 400 40px/1 var(--font-display); color: var(--accent); margin: 0 0 6px; }
+.reader p { margin: 0 0 14px; font-family: 'IBM Plex Sans', system-ui, sans-serif; font-size: 16px; line-height: 1.7; }
+.reader .tilde { color: var(--line-2); font-family: var(--font-mono); margin: 0; line-height: 1.4; }
+
+/* ── popup ──────────────────────────────────────────── */
+.popup-wrap { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(10,11,8,.7); padding: 16px; z-index: 5; }
+.popup { position: relative; border: 1px solid var(--accent); background: var(--panel); max-width: 560px; width: 100%; }
+.popup-body { padding: 22px 22px 16px; max-height: 80vh; overflow: auto; }
+.popup > .label { position: absolute; top: -0.8em; left: 14px; padding: 0 6px; background: var(--panel); color: var(--accent); }
+.popup .foot { margin-top: 14px; color: var(--dim); font-size: 12px; }
+
+/* ── command line + status line ─────────────────────── */
+.cmdline { border-top: 1px solid var(--line); background: var(--bg-sunk); }
+.chips { display: none; gap: 8px; padding: 8px 12px 0; overflow-x: auto; }
+.chips button { border: 1px solid var(--line-2); padding: 4px 10px; color: var(--dim); white-space: nowrap; min-height: 32px; }
+.prompt-row { display: flex; align-items: center; gap: 8px; padding: 8px 12px; }
+.ps1 { white-space: nowrap; }
+.ps1 .u { color: var(--ok); } .ps1 .p { color: var(--num); }
+#input { flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; color: var(--text); font: inherit; caret-color: var(--accent); }
+.hint { color: var(--dim); font-size: 12px; white-space: nowrap; }
+.statusline { display: flex; justify-content: space-between; background: var(--accent); color: var(--bg); font-size: 12px; white-space: nowrap; overflow: hidden; }
+.statusline .wins { display: flex; }
+.statusline .wins button { padding: 2px 10px; color: var(--bg); }
+.statusline .wins button[aria-current="page"] { background: var(--bg); color: var(--accent); }
+.statusline .right { padding: 2px 10px; }
+.flash { color: var(--err); font-size: 12px; padding: 0 12px 6px; min-height: 0; }
+
+@media (max-width: 640px) {
+  .screen { padding: 14px 8px; }
+  .pane { padding: 22px 12px 16px; }
+  .fetch { grid-template-columns: 1fr; }
+  .ascii { font-size: 7px; }
+  .chips { display: flex; }
+  .hint, .topbar .mid { display: none; }
+  .statusline .right { display: none; }
+  .tiles { grid-template-columns: 1fr; }
+  .help { grid-template-columns: 1fr; margin-left: 0; }
+  .help .c { margin-top: 6px; }
+  .help .h + .c { margin-top: 0; }
+}
+</style>
+</head>
+<body>
+  <div class="topbar"><span><b>●</b> bayan@web</span><span class="mid">tty1 · 80×∞ · utf-8</span><span id="clock"></span></div>
+
+  <main class="screen" id="screen"></main>
+
+  <div class="cmdline">
+    <div class="chips" id="chips"></div>
+    <form class="prompt-row" id="form" autocomplete="off">
+      <label for="input" class="ps1"><span class="u">bayan@web</span>:<span class="p" id="cwd">~</span>$</label>
+      <input id="input" spellcheck="false" autocapitalize="off" autofocus aria-label="command" />
+      <span class="hint" id="hint">tab complete · ? help</span>
+    </form>
+    <div class="flash" id="flash" role="status"></div>
+    <nav class="statusline" aria-label="Pages">
+      <div class="wins" id="wins"></div>
+      <div class="right" id="pos"></div>
+    </nav>
+  </div>
+
+  <div id="popup"></div>
+
+<script>
+const POSTS = [
+  { slug: 'topk-sae-dead-features', title: 'Dead features, resampling, and why my TopK SAE kept forgetting', summary: 'Placeholder — replace with the real post.', date: '2026-09-28', tags: ['interp','sae'], min: 6 },
+  { slug: 'pre-registering-interp', title: 'Pre-registering an interpretability study before fine-tuning NanoClaw', summary: 'What I expect SFT, DPO and RLVR to change inside a 350M model — written down before I look.', date: '2026-09-14', tags: ['interp','nanoclaw'], min: 11, pinned: true },
+  { slug: 'block-size-ar-to-diffusion', title: 'Block size as a knob: from pure AR to pure diffusion', summary: 'Placeholder — replace with the real post.', date: '2026-08-30', tags: ['diffusion'], min: 8 },
+];
+const PROJECTS = [
+  { slug: 'nanoclaw', title: 'nanoclaw', summary: 'A 350M model fine-tuned in three stages (SFT → DPO → RLVR), with interp checkpoints at each step.', stack: 'python · trl · lora', status: 'active', progress: 0.75 },
+  { slug: 'sae-lab', title: 'sae-lab', summary: '[placeholder] TopK sparse autoencoder training harness with dead-feature resampling.', stack: 'pytorch · triton', status: 'wip', progress: 0.4 },
+  { slug: 'departures', title: 'departures', summary: '[placeholder] German rail departure-board renderer this site borrows its blog motif from.', stack: 'ts · canvas', status: 'archived', progress: 1 },
+  { slug: 'personal-website', title: 'personal-website', summary: 'This site. React 19, Vite, MDX, and now a TUI.', stack: 'react · vite · mdx', status: 'active', progress: 0.6 },
+];
+const PAGES = ['home', 'blog', 'projects', 'contact'];
+const COMMANDS = [
+  ['help', 'show this list (also: ?)'],
+  ['home', 'back to the start screen  (alias: cd ~)'],
+  ['blog', 'list posts as tiles  (alias: cd blog, ls blog)'],
+  ['projects', 'list projects as tiles  (alias: cd projects)'],
+  ['contact', 'ways to reach me'],
+  ['open <name>', 'open a post or project by slug (tab completes)'],
+  ['whoami', 'one-line bio'],
+  ['clear', 'clear the screen'],
+];
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
+const input = $('input');
+let state = { page: 'home', sel: 0, log: [], open: null };
+const history = []; let hIdx = 0;
+
+/* ── rendering ── */
+function render() {
+  const { page } = state;
+  $('cwd').textContent = state.open ? `~/${page}/${state.open}` : page === 'home' ? '~' : `~/${page}`;
+  $('wins').innerHTML = PAGES.map((p, i) =>
+    `<button data-go="${p}" ${p === page ? 'aria-current="page"' : ''}>${i}:${p}${p === page ? '*' : ''}</button>`).join('');
+  $('chips').innerHTML = ['help', ...PAGES.filter((p) => p !== page)].map((c) => `<button data-run="${c}">${c}</button>`).join('');
+  const s = $('screen');
+  if (state.open) s.innerHTML = reader();
+  else if (page === 'home') s.innerHTML = home();
+  else if (page === 'blog') s.innerHTML = tiles('~/blog', POSTS, postTile, 'posts');
+  else if (page === 'projects') s.innerHTML = tiles('~/projects', PROJECTS, projectTile, 'projects');
+  else s.innerHTML = contact();
+  const items = listFor(page);
+  $('pos').textContent = state.open ? 'q back · ↑↓ scroll' : items ? `${state.sel + 1}/${items.length} · ←↑↓→ move · ⏎ open` : 'bayan.dev';
+  s.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
+}
+
+function home() {
+  const ascii = [
+    '██████   █████  ██    ██  █████  ███    ██',
+    '██   ██ ██   ██  ██  ██  ██   ██ ████   ██',
+    '██████  ███████   ████   ███████ ██ ██  ██',
+    '██   ██ ██   ██    ██    ██   ██ ██  ██ ██',
+    '██████  ██   ██    ██    ██   ██ ██   ████',
+  ].join('\n');
+  return `<section class="pane"><span class="label">[ ~ ]</span><span class="label label-r">bash</span>
+    <div class="fetch">
+      <pre class="ascii" aria-hidden="true">${esc(ascii)}</pre>
+      <dl class="kv">
+        <dt class="host">bayan@web</dt><dd class="rule" aria-hidden="true">─────────────</dd>
+        <dt>role</dt><dd>ML research / engineering</dd>
+        <dt>focus</dt><dd>interpretability, post-training</dd>
+        <dt>now</dt><dd>fine-tuning nanoclaw <span class="dim">(month 09/12)</span></dd>
+        <dt>posts</dt><dd><span class="num">${POSTS.length}</span> <span class="dim">· latest ${POSTS[0].date}</span></dd>
+        <dt>uptime</dt><dd>since 2026</dd>
+        <div class="swatch" aria-hidden="true">${['--bg','--line-2','--dim','--text','--accent','--ok','--num','--err'].map((v) => `<span style="background:var(${v})"></span>`).join('')}</div>
+      </dl>
+    </div>
+    <p class="welcome">welcome. this site is a terminal — type <kbd>help</kbd> and press enter to see what you can do.</p>
+    <div class="log">${state.log.join('')}</div>
+  </section>`;
+}
+
+function helpHtml() {
+  return `<div class="help">
+    <span class="h">── navigate</span>${COMMANDS.slice(0, 6).map(([c, d]) => `<span class="c">${esc(c)}</span><span>${esc(d)}</span>`).join('')}
+    <span class="h">── misc</span>${COMMANDS.slice(6).map(([c, d]) => `<span class="c">${esc(c)}</span><span>${esc(d)}</span>`).join('')}
+    <span class="h">── keys</span>
+    <span class="c">← ↑ ↓ →</span><span>move between tiles (when the prompt is empty)</span>
+    <span class="c">⏎</span><span>open the selected tile</span>
+    <span class="c">q / esc</span><span>go back</span>
+    <span class="c">0-3</span><span>jump to a page (when the prompt is empty)</span>
+  </div>`;
+}
+
+function tiles(label, items, tileFn, noun) {
+  return `<section class="pane"><span class="label">[ ${label} ]</span><span class="label label-r">${items.length} ${noun}</span>
+    <div class="toolbar"><span>$ ls -lt ${label}</span><span>sorted: newest · filter: none</span></div>
+    <div class="tiles" role="listbox" aria-label="${noun}">${items.map((it, i) => tileFn(it, i, i === state.sel)).join('')}</div>
+  </section>`;
+}
+
+function postTile(p, i, sel) {
+  return `<button class="tile" role="option" aria-selected="${sel}" data-idx="${i}">
+    <span class="tl">${String(i + 1).padStart(2, '0')}${p.pinned ? ' ◆ pinned' : ''}</span><span class="tr">${p.date}</span>
+    <h3>${esc(p.title)}</h3>
+    <p>${esc(p.summary)}</p>
+    <div class="meta"><span class="tags">${p.tags.map((t) => `<span>#${t}</span>`).join(' ')}</span><span>${p.min} min</span></div>
+  </button>`;
+}
+
+function projectTile(p, i, sel) {
+  const n = 12, f = Math.round(p.progress * n);
+  return `<button class="tile" role="option" aria-selected="${sel}" data-idx="${i}">
+    <span class="tl">${String(i + 1).padStart(2, '0')}</span><span class="tr status-${p.status}">● ${p.status}</span>
+    <h3>${esc(p.title)}/</h3>
+    <p>${esc(p.summary)}</p>
+    <div class="meta"><span>${p.stack}</span><span class="bar" aria-label="${Math.round(p.progress * 100)}% done"><span class="acc">${'█'.repeat(f)}</span><span class="dim">${'░'.repeat(n - f)}</span></span></div>
+  </button>`;
+}
+
+function contact() {
+  return `<section class="pane"><span class="label">[ ~/contact ]</span>
+    <div class="toolbar"><span>$ cat ~/contact</span></div>
+    <dl class="kv">
+      <dt>email</dt><dd><a href="#" class="acc">hello@[placeholder]</a></dd>
+      <dt>github</dt><dd><a href="#">github.com/[placeholder]</a></dd>
+      <dt>x</dt><dd><a href="#">@[placeholder]</a></dd>
+      <dt>pgp</dt><dd class="dim">[placeholder fingerprint]</dd>
+    </dl>
+    <p class="dim" style="margin-top:20px">replies within a few days. no recruiters for non-ML roles, please.</p>
+  </section>`;
+}
+
+function reader() {
+  const item = [...POSTS, ...PROJECTS].find((x) => x.slug === state.open);
+  return `<section class="pane"><span class="label">[ less ${esc(item.slug)}${state.page === 'blog' ? '.mdx' : '/README.md'} ]</span><span class="label label-r">${item.date ?? item.status}</span>
+    <article class="reader">
+      <h1>${esc(item.title)}</h1>
+      <p class="dim" style="font-family:var(--font-mono);font-size:13px">${esc(item.summary)}</p>
+      <p>In the real build this is the existing post page (TOC, code blocks, figures, departures board) rendered inside the pane, so nothing about the post layout is lost.</p>
+      <p>The command line stays at the bottom, so <span class="acc">q</span>, <span class="acc">blog</span> or <span class="acc">help</span> still work from here.</p>
+      ${'<p class="tilde">~</p>'.repeat(6)}
+      <p class="tilde" style="color:var(--bg);background:var(--text);display:inline-block;padding:0 6px">(END) — q to go back</p>
+    </article>
+  </section>`;
+}
+
+function showPopup(html, title) {
+  $('popup').innerHTML = `<div class="popup-wrap" data-close><div class="popup" role="dialog" aria-label="${title}"><span class="label">[ ${title} ]</span><div class="popup-body">${html}<div class="foot">esc or q to close</div></div></div></div>`;
+}
+const closePopup = () => { $('popup').innerHTML = ''; };
+const popupOpen = () => !!$('popup').innerHTML;
+
+const listFor = (p) => (p === 'blog' ? POSTS : p === 'projects' ? PROJECTS : null);
+
+/* ── commands ── */
+function go(page) { state = { ...state, page, sel: 0, open: null }; closePopup(); render(); }
+function openSlug(slug) {
+  const post = POSTS.find((p) => p.slug === slug), proj = PROJECTS.find((p) => p.slug === slug);
+  if (!post && !proj) return flash(`open: ${slug}: no such post or project`);
+  state = { ...state, page: post ? 'blog' : 'projects', open: slug };
+  render(); $('screen').scrollTop = 0;
+}
+function flash(msg) { $('flash').textContent = msg; clearTimeout(flash.t); flash.t = setTimeout(() => ($('flash').textContent = ''), 3000); }
+
+function run(raw) {
+  const line = raw.trim(); if (!line) return;
+  history.push(line); hIdx = history.length;
+  let [cmd, ...args] = line.split(/\s+/); let arg = args.join(' ');
+  if ((cmd === 'cd' || cmd === 'ls') && arg) { cmd = arg.replace(/^~\/?|\/$/g, '') || 'home'; }
+  else if (cmd === 'cd') cmd = 'home';
+  if (cmd === '~' || cmd === '..') cmd = 'home';
+  switch (cmd) {
+    case 'help': case '?':
+      if (state.page === 'home' && !state.open) { state.log.push(`<div><div class="cmd">${esc(line)}</div>${helpHtml()}</div>`); render(); $('screen').scrollTop = 1e9; }
+      else showPopup(helpHtml(), 'help');
+      return;
+    case 'home': case 'blog': case 'projects': case 'contact': return go(cmd);
+    case 'open': case 'cat': case 'less': return arg ? openSlug(arg) : flash('usage: open <slug>');
+    case 'whoami':
+      if (state.page !== 'home' || state.open) go('home');
+      state.log.push(`<div><div class="cmd">${esc(line)}</div><div style="margin-left:16px">bayan — I train small models and then try to figure out what training did to them.</div></div>`); render(); return;
+    case 'clear': state.log = []; render(); return;
+    case 'sudo': return flash('nice try.');
+    default: return flash(`bash: ${cmd}: command not found — try "help"`);
+  }
+}
+
+/* ── input ── */
+$('form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const v = input.value; input.value = '';
+  if (!v.trim()) {
+    const items = listFor(state.page);
+    if (items && !state.open) openSlug(items[state.sel].slug);
+    return;
+  }
+  run(v);
+});
+
+input.addEventListener('keydown', (e) => {
+  const empty = input.value === '';
+  if (e.key === 'Escape' || (empty && e.key === 'q')) {
+    e.preventDefault();
+    if (popupOpen()) closePopup();
+    else if (state.open) { state.open = null; render(); }
+    else if (state.page !== 'home') go('home');
+    return;
+  }
+  if (empty && e.key === '?') { e.preventDefault(); return run('help'); }
+  if (empty && /^[0-3]$/.test(e.key)) { e.preventDefault(); return go(PAGES[+e.key]); }
+  if (e.key === 'Tab') {
+    e.preventDefault();
+    const v = input.value; const [c, a = ''] = v.split(/\s+(.*)/);
+    if (/\s/.test(v)) {
+      const m = [...POSTS, ...PROJECTS].map((x) => x.slug).filter((s) => s.startsWith(a));
+      if (m.length === 1) input.value = `${c} ${m[0]}`; else if (m.length) flash(m.join('  '));
+    } else {
+      const m = COMMANDS.map(([x]) => x.split(' ')[0]).filter((x) => x.startsWith(v));
+      if (m.length === 1) input.value = m[0] + (m[0] === 'open' ? ' ' : ''); else if (m.length) flash(m.join('  '));
+    }
+    return;
+  }
+  const items = listFor(state.page);
+  if (empty && items && !state.open && ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)) {
+    e.preventDefault();
+    const cols = getComputedStyle(document.querySelector('.tiles')).gridTemplateColumns.split(' ').length;
+    const d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -cols, ArrowDown: cols }[e.key];
+    state.sel = Math.max(0, Math.min(items.length - 1, state.sel + d)); render(); return;
+  }
+  if (e.key === 'ArrowUp' && history.length) { e.preventDefault(); hIdx = Math.max(0, hIdx - 1); input.value = history[hIdx]; }
+  if (e.key === 'ArrowDown' && history.length) { e.preventDefault(); hIdx = Math.min(history.length, hIdx + 1); input.value = history[hIdx] ?? ''; }
+});
+
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-go],[data-run],[data-idx],[data-close]');
+  if (!t) return input.focus();
+  if (t.dataset.go) go(t.dataset.go);
+  else if (t.dataset.run) run(t.dataset.run);
+  else if (t.dataset.idx) { const i = +t.dataset.idx; if (state.sel === i) openSlug(listFor(state.page)[i].slug); else { state.sel = i; render(); } }
+  else if (e.target === t) closePopup();
+  input.focus();
+});
+
+const tick = () => ($('clock').textContent = new Date().toTimeString().slice(0, 5));
+tick(); setInterval(tick, 10000);
+render();
+</script>
+</body>
+</html>
