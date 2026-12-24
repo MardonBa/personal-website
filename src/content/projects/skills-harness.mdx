@@ -1,25 +1,38 @@
 ---
 title: skills-harness
-summary: "A robotics agent harness and self-evolving skill system: deterministic SDK skills first, an immutable safety kernel underneath, and eval-gated evolution offline."
+summary: "A self-evolving robotics harness: a mid-sized open VLM plans in MuJoCo, its wins crystallize into deterministic System-1 skills and neural policies, and every change has to clear eval gates below an immutable safety kernel."
 date: 2026-12-22
 section: research
 status: wip
 role: solo
-stack: [python, mujoco, pydantic, llm agents]
+stack: [python, mujoco, pydantic, pytorch, qwen4]
+metric: { value: "31.4%", label: "best unseen held-out success (Round 3), up from 21.4% for the raw baseline, with 86.8% fewer safety violations" }
+links:
+  - { label: github.com/MardonBa/robo-skills-harness, href: "https://github.com/MardonBa/robo-skills-harness" }
 ---
 
-Built out of the patterns from [robot-as-a-verifier](/projects/robot-as-a-verifier), this is a general robotics-control harness where an LLM plans over a thin set of primitives, repeated wins crystallize into deterministic skills, and every change to the skill library has to clear offline eval gates before it can run.
+Built out of the patterns from [robot-as-a-verifier](/projects/robot-as-a-verifier), this is a general harness for testing whether a mid-sized open model (Qwen4 35B-A3B) can get better at robot control by evolving its own tooling: decomposing tasks into typed skills, offloading routine decisions to local System-1 policies, and promoting every change only through offline eval gates. Three hypotheses drive it: skill decomposition beats raw SDK control (H1), eval-gated self-evolution generalizes to unseen tasks (H2), and competence transfers from slow System 2 to zero-token System 1 without silent safety regressions (H3).
 
 ## the architecture
 
-The system is split into five layers with a hard package boundary between the safety kernel and everything the agent can touch:
+Five layers, with a hard package boundary between the safety kernel and everything the agent can touch:
 
-- **Layer 0 — Immutable safety kernel:** workspace bounds, collision checks, force/torque/jerk caps, guarded motion, and one unified transport for MuJoCo/Isaac sim and the real arm. Read-only to the LLM and evolution loops.
-- **Layer 1 — Uniform skill contract & System 1:** every skill—SDK script, compiled procedure skeleton (`Checkbook`), or narrow learned micro-policy—implements the same typed contract with preconditions and postconditions. A local `SkillBook` handles routine reactive decisions without calling the LLM.
-- **Layer 2 — Thin System 2 planner:** a minimal prompt with raw SDK primitives and a lazy-loaded skill index, invoked only for novel tasks or explicit System-2-only zones.
-- **Layer 3 — Offline, eval-gated evolution:** distills deterministic rules from System 2 escalations (with a real-rig veto), tunes whitelisted constants in sim, synthesizes composite SDK scripts from traces, prunes stale skills, and escalates to trained micro-policies only where code provably fails.
-- **Layer 4 — SkillOps:** append-only trace storage, silent-error attribution in sim, shadow auditing on the real arm, and statistical demotion when a skill or rule degrades.
+- **Layer 0 — Immutable safety kernel:** a MuJoCo SO-101 sim (workspace bounds, collision checks, a 15 N force cap, guarded motion, structured sensor verdicts), read-only to the LLM and the evolution loops. The same transport now also drives a real SO-101 arm.
+- **Layer 1 — Uniform skill contract & System 1:** every skill — SDK script, compiled `Checkbook` skeleton, `SkillBook` reactive rule set, or learned policy — implements one typed contract with preconditions and postconditions, served through a lazy-loaded index so the planner's context stays lean.
+- **Layer 2 — Thin System 2 planner:** a minimal prompt over raw SDK primitives, invoked for novel tasks and escalations, logging every decision for offline evolution.
+- **Layer 3 — Offline, eval-gated evolution:** distills reactive rules, synthesizes composite skills from traces, tunes whitelisted constants, evolves the harness config under a multi-objective Pareto gate, dispatches neural policy training, and prunes what stops earning its keep.
+- **Layer 4 — SkillOps:** append-only traces, silent-error attribution to the rule or skill responsible, and statistical demotion back to System 2 when something degrades. An always-on dispatcher now chains skills into policy handoffs and escalates only what's left.
+
+## what the experiments found
+
+About 1,600+ MuJoCo episodes across three rounds (about $25 of hosted inference, all Qwen4 after Round 1):
+
+- **Skills help (H1).** A self-synthesized 79-line pick-and-place skill cut unseen LLM turns 30.7 → 25.6 (-16.6%, p = 0.036), doubled `stack_blocks` (4/10 → 8/10), and lifted held-out success 21.4% → 27.1% over 70 unseen episodes.
+- **Self-evolution is mostly a safety win so far (H2).** Round 2's automatically promoted harness config cut unseen safety violations 200 → 79 (-60.5%, p = 0.0029) across 90 unseen episodes, including -56% on the never-seen compositional task.
+- **The remaining failures were sensors, not planning.** Trace forensics showed the 0% tasks came from monocular depth guessing (driving into surfaces at 15-25 N), no wrist yaw for drawer handles, and no post-contact travel feedback on buttons. Adding RGB-D `locate_point`, 6-DOF `jaw_yaw_rad`, and honest gripper telemetry collapsed violations to 1 across 9 hard validation episodes.
+- **New best in Round 3.** With RGB-D and two newly distilled skills, the agent hit 31.4% on 35 unseen held-out episodes (vs 21.4% baseline) with 7 safety violations (-86.8%), beating the frontier-evolver configuration on success and safety at once. `press_button_sequence` went from 0% to 60% unseen, in 4.8 turns at 72% System-1 takeover (H3).
+- **Neural policies work standalone, not yet end-to-end.** Adam+DAgger MLP and PyTorch CNN visuomotor policies pass their standalone gates (peg insertion: 100% pass, 0 violations), but end-to-end peg success is still 0/10: System 2 hands over target positions with 18-88 mm of error against a ±5 mm tolerance, which is the bottleneck Round 4 has to close.
 
 ## where it is
 
-The five-layer architecture, package boundaries, and phased build plan are written up. Next is **Phase 1**: building `contracts/` and the sim-first `kernel/` with hard safety envelopes and structured sensor verdicts, then wiring up a minimal System 2 agent loop that solves 3–5 end-to-end arm tasks with zero safety violations.
+Phases 0-5 are implemented: contracts and `BudgetGuard`, the sim kernel and 8-task benchmark (train / held-out / compositional splits), the skill runtime, SkillOps, the full evolution loop, and real-arm support (force calibration, watched-trial policy validation — so far only tested against a fake arm, not hardware). 925 tests pass. Next is Round 4: visuomotor policies that can visually servo out the handover error, and a first hardware check of the real-arm calibration.
