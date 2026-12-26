@@ -7,9 +7,9 @@ status: wip
 role: solo
 stack: [python, mujoco, pydantic, pytorch, qwen4]
 metric: { value: "31.4%", label: "best unseen held-out success (Round 3), up from 21.4% for the raw baseline, with 86.8% fewer safety violations" }
-links:
-  - { label: github.com/MardonBa/robo-skills-harness, href: "https://github.com/MardonBa/robo-skills-harness" }
 ---
+
+*The code for this project is in a private repository — I'm happy to share access or walk through it on request.*
 
 Built out of the patterns from [robot-as-a-verifier](/projects/robot-as-a-verifier), this is a general harness for testing whether a mid-sized open model (Qwen4 35B-A3B) can get better at robot control by evolving its own tooling: decomposing tasks into typed skills, offloading routine decisions to local System-1 policies, and promoting every change only through offline eval gates. Three hypotheses drive it: skill decomposition beats raw SDK control (H1), eval-gated self-evolution generalizes to unseen tasks (H2), and competence transfers from slow System 2 to zero-token System 1 without silent safety regressions (H3).
 
