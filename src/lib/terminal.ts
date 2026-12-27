@@ -59,7 +59,7 @@ export interface Result {
 
 export const HELP: { usage: string; text: string }[] = [
   { usage: 'ls [-l] [path]', text: 'list what is here' },
-  { usage: 'cd <path>', text: 'go to a page or project: cd projects, cd recipes, cd .., cd ~, cd - (every destination is listed below)' },
+  { usage: 'cd <path>', text: 'go to a page or project: cd projects, cd recipes, cd .., cd ~, cd -' },
   { usage: 'open <name>', text: 'open a post or project from anywhere (also: cat, less)' },
   { usage: 'find <text>', text: 'search posts and projects (also: grep)' },
   { usage: 'repo', text: "open the current project's code" },
@@ -161,16 +161,13 @@ export function run(line: string, ctx: ShellContext): Result {
       return { blocks: [] };
     case 'help':
     case '?': {
-      // Every page and every leaf (project, post), so `help` says where `cd` can go.
-      const destinations = [
-        ...(root.children ?? []),
-        ...allNodes(root).filter((n) => !n.children && n.path.split('/').length > 2),
-      ];
+      // Just the pages at the root; projects are cd-able by name without listing them all.
       return {
         blocks: [
           { kind: 'help' },
-          { kind: 'text', text: 'you can cd to (a bare name works from anywhere):' },
-          { kind: 'entries', entries: destinations.map(toEntry), long: true },
+          { kind: 'text', text: 'from ~ you can cd to:' },
+          { kind: 'entries', entries: (root.children ?? []).map(toEntry), long: true },
+          { kind: 'text', text: '…and you can cd into any project by name, e.g. cd recipes (ls projects lists them all). Blog posts work the same way.' },
         ],
       };
     }
