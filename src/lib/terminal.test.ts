@@ -105,6 +105,15 @@ describe('output', () => {
     expect(run('   ', ctx()).blocks).toEqual([]);
     expect(run('clear', ctx()).clear).toBe(true);
   });
+  it('help lists everywhere cd can go', () => {
+    const { blocks } = run('help', ctx());
+    expect(blocks[0]).toEqual({ kind: 'help' });
+    expect(blocks[1]).toMatchObject({ kind: 'text' });
+    expect(blocks[2]).toMatchObject({
+      kind: 'entries',
+      entries: [{ name: 'blog/' }, { name: 'projects/' }, { name: 'contact' }, { name: 'topk-sae' }, { name: 'chess' }, { name: 'chess-bot' }, { name: 'pi-video' }],
+    });
+  });
   it('switches between the terminal-only and regular versions', () => {
     expect(run('term', ctx()).mode).toBe('term');
     expect(run('ui', ctx()).mode).toBe('ui');

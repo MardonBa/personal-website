@@ -54,7 +54,7 @@ function Home() {
         {featured.map((p) => (
           <li key={p.slug}>
             <span className={styles.date}>{p.date}</span>{' '}
-            <Link to={`/projects/${p.slug}`}>{p.title}</Link> <span className={styles.dim}>● {p.status}</span>
+            <Link to={`/projects/${p.slug}`}>{p.title}</Link> <span className={styles[`status-${p.status}`]}>● {p.status}</span>
             <br />
             <span className={styles.summary}>{p.summary}</span>
           </li>
@@ -86,7 +86,7 @@ function Projects() {
               {list.map((p) => (
                 <li key={p.slug}>
                   <span className={styles.date}>{p.date}</span>{' '}
-                  <Link to={`/projects/${p.slug}`}>{p.title}/</Link> <span className={styles.dim}>● {p.status}</span>
+                  <Link to={`/projects/${p.slug}`}>{p.title}/</Link> <span className={styles[`status-${p.status}`]}>● {p.status}</span>
                   {p.award && <span> ★ {p.award}</span>}
                   <br />
                   <span className={styles.summary}>{p.summary}</span>
@@ -119,7 +119,7 @@ function Project({ slug }: { slug: string }) {
       <p className={styles.title}>{project.title}</p>
       <p>{project.summary}</p>
       <p className={styles.dim}>
-        ● {project.status}
+        <span className={styles[`status-${project.status}`]}>● {project.status}</span>
         {project.award && <> · ★ {project.award}</>}
         {project.metric && (
           <>

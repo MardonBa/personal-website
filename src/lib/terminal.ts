@@ -59,7 +59,7 @@ export interface Result {
 
 export const HELP: { usage: string; text: string }[] = [
   { usage: 'ls [-l] [path]', text: 'list what is here' },
-  { usage: 'cd <path>', text: 'go to a page: cd projects, cd .., cd ~, cd -' },
+  { usage: 'cd <path>', text: 'go to a page or project: cd projects, cd recipes, cd .., cd ~, cd - (every destination is listed below)' },
   { usage: 'open <name>', text: 'open a post or project from anywhere (also: cat, less)' },
   { usage: 'find <text>', text: 'search posts and projects (also: grep)' },
   { usage: 'repo', text: "open the current project's code" },
@@ -160,8 +160,20 @@ export function run(line: string, ctx: ShellContext): Result {
     case '':
       return { blocks: [] };
     case 'help':
-    case '?':
-      return { blocks: [{ kind: 'help' }] };
+    case '?': {
+      // Every page and every leaf (project, post), so `help` says where `cd` can go.
+      const destinations = [
+        ...(root.children ?? []),
+        ...allNodes(root).filter((n) => !n.children && n.path.split('/').length > 2),
+      ];
+      return {
+        blocks: [
+          { kind: 'help' },
+          { kind: 'text', text: 'you can cd to (a bare name works from anywhere):' },
+          { kind: 'entries', entries: destinations.map(toEntry), long: true },
+        ],
+      };
+    }
     case 'ls': {
       const long = args.some((a) => /^-\w*l/.test(a));
       const target = args.find((a) => !a.startsWith('-'));

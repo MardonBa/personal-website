@@ -36,6 +36,23 @@
   color: var(--dim);
 }
 
+/* Same status colors as the regular version's badges. */
+.status-shipped {
+  color: var(--num);
+}
+
+.status-active {
+  color: var(--ok);
+}
+
+.status-wip {
+  color: var(--accent);
+}
+
+.status-paused {
+  color: var(--dim);
+}
+
 .summary {
   color: var(--dim);
 }
