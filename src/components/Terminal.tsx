@@ -13,8 +13,9 @@ import {
 import { Link, useLocation, useNavigate } from 'react-router';
 import { useReadingProgress } from '../lib/readingProgress';
 import { RESUME, siteRoot } from '../lib/site';
-import { complete, displayPath, HELP, run, type Block } from '../lib/terminal';
+import { complete, displayPath, HELP, run, type Block, type SiteMode } from '../lib/terminal';
 import { NAV_ITEMS } from './nav';
+import { TermDoc } from './TermDoc';
 import styles from './Terminal.module.css';
 
 interface LogEntry {
@@ -31,6 +32,21 @@ const RunContext = createContext<(line: string) => void>(() => {});
 
 /** Runs a line in the docked terminal, as if it had been typed. */
 export const useRunCommand = () => useContext(RunContext);
+
+const MODE_KEY = 'bayan:mode';
+
+const ModeContext = createContext<{ mode: SiteMode; setMode: (mode: SiteMode) => void }>({ mode: 'ui', setMode: () => {} });
+
+/** The regular (`ui`, default) or terminal-only (`term`) rendering, for the switch in the header and status bar. */
+export const useSiteMode = () => useContext(ModeContext);
+
+function initialMode(): SiteMode {
+  try {
+    return window.localStorage.getItem(MODE_KEY) === 'term' ? 'term' : 'ui';
+  } catch {
+    return 'ui';
+  }
+}
 
 function Prompt({ cwd }: { cwd: string }) {
   return (
@@ -75,11 +91,13 @@ function Output({ block }: { block: Block }) {
           ))}
         </ul>
       );
+    case 'doc':
+      return <TermDoc path={block.path} />;
   }
 }
 
-/** tmux-style window list; shows reading progress while a post is open. */
-function StatusBar({ pathname }: { pathname: string }) {
+/** tmux-style window list; shows reading progress while a post is open, and the ui/term switch. */
+function StatusBar({ pathname, mode, onMode }: { pathname: string; mode: SiteMode; onMode: (mode: SiteMode) => void }) {
   const progress = useReadingProgress();
   const current = pathname.split('/')[1] || 'home';
   return (
@@ -92,7 +110,17 @@ function StatusBar({ pathname }: { pathname: string }) {
           </Link>
         ))}
       </nav>
-      {progress !== null && <span className={styles.progress}>{progress}%</span>}
+      <span className={styles.right}>
+        {progress !== null && <span className={styles.progress}>{progress}%</span>}
+        <span className={styles.modes} role="group" aria-label="Site version">
+          {(['ui', 'term'] as const).map((m) => (
+            <button key={m} type="button" aria-pressed={mode === m} className={styles.mode} onClick={() => onMode(m)}>
+              {m}
+              {mode === m ? '*' : ''}
+            </button>
+          ))}
+        </span>
+      </span>
     </div>
   );
 }
@@ -103,6 +131,7 @@ export function Terminal({ children }: { children: ReactNode }) {
   const location = useLocation();
   const cwd = location.pathname.replace(/\/+$/, '') || '/';
 
+  const [mode, setModeState] = useState<SiteMode>(initialMode);
   const [value, setValue] = useState('');
   const [log, setLog] = useState<LogEntry[]>([]);
   const [open, setOpen] = useState(false);
@@ -111,6 +140,7 @@ export function Terminal({ children }: { children: ReactNode }) {
 
   const inputRef = useRef<HTMLInputElement>(null);
   const outputRef = useRef<HTMLDivElement>(null);
+  const termRef = useRef<HTMLDivElement>(null);
   const history = useRef<string[]>([]);
   const historyAt = useRef(0);
   const nextId = useRef(0);
@@ -123,6 +153,34 @@ export function Terminal({ children }: { children: ReactNode }) {
     const id = nextId.current++;
     setLog((l) => [...l.slice(1 - MAX_LOG), { ...entry, id }]);
   }, []);
+
+  const modeRef = useRef(mode);
+  const setMode = useCallback((next: SiteMode) => {
+    modeRef.current = next;
+    setModeState(next);
+    try {
+      window.localStorage.setItem(MODE_KEY, next);
+    } catch {
+      // Private browsing: the choice just lasts for this visit.
+    }
+  }, []);
+
+  const switchMode = useCallback(
+    (next: SiteMode) => {
+      setMode(next);
+      if (next === 'ui') setOpen(false);
+    },
+    [setMode],
+  );
+
+  // Entering terminal-only mode prints the page you are on, as text.
+  useEffect(() => {
+    if (mode !== 'term') return;
+    append({ cwd, line: `cat ${displayPath(cwd)}`, blocks: [{ kind: 'doc', path: cwd }] });
+    inputRef.current?.focus({ preventScroll: true });
+    // Only on the switch itself; route changes print their own doc below.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode]);
 
   const submit = useCallback(
     (raw: string) => {
@@ -139,8 +197,15 @@ export function Terminal({ children }: { children: ReactNode }) {
         setOpen(false);
         return;
       }
-      append({ cwd: here, line, blocks: result.blocks });
-      setOpen(result.blocks.length > 0);
+      // In terminal-only mode, a typed navigation prints the page it lands on, too.
+      const blocks =
+        modeRef.current === 'term' && result.to ? [...result.blocks, { kind: 'doc', path: result.to } as Block] : result.blocks;
+      append({ cwd: here, line, blocks });
+      setOpen(blocks.length > 0);
+      if (result.mode && result.mode !== modeRef.current) {
+        setMode(result.mode);
+        if (result.mode === 'ui') setOpen(false);
+      }
       if (result.external) window.open(result.external, '_blank', 'noopener');
       if (result.to && result.to !== here) {
         pending.current = result.to;
@@ -160,7 +225,8 @@ export function Terminal({ children }: { children: ReactNode }) {
     pending.current = undefined;
     if (typed) return;
     const line = `cd ${displayPath(cwd)}`;
-    append({ cwd: from, line, blocks: [] });
+    // In terminal-only mode, arriving somewhere prints the page as text.
+    append({ cwd: from, line, blocks: modeRef.current === 'term' ? [{ kind: 'doc', path: cwd }] : [] });
     setEcho(line);
     setOpen(false);
   }, [cwd, append]);
@@ -171,6 +237,12 @@ export function Terminal({ children }: { children: ReactNode }) {
     const last = box?.lastElementChild as HTMLElement | null | undefined;
     if (open && box && last) box.scrollTop = last.offsetTop - parseFloat(getComputedStyle(box).paddingTop);
   }, [log, open]);
+
+  // Terminal-only mode reads like a terminal: keep the newest output in view.
+  useLayoutEffect(() => {
+    const box = termRef.current;
+    if (mode === 'term' && box) box.scrollTop = box.scrollHeight;
+  }, [log, mode]);
 
   // Start typing anywhere and it lands in the prompt.
   useEffect(() => {
@@ -241,29 +313,41 @@ export function Terminal({ children }: { children: ReactNode }) {
     }
   };
 
+  const logList = log.map((entry) => (
+    <div key={entry.id} className={styles.logEntry}>
+      <p className={styles.logLine}>
+        <Prompt cwd={entry.cwd} /> {entry.line}
+      </p>
+      {entry.blocks.map((b, i) => (
+        <Output key={i} block={b} />
+      ))}
+    </div>
+  ));
+
   return (
     <RunContext value={submit}>
-      <div className={styles.app}>
-        {children}
+      <ModeContext value={{ mode, setMode: switchMode }}>
+        <div className={mode === 'term' ? `${styles.app} ${styles.termApp}` : styles.app}>
+          {mode === 'ui' && children}
 
-        <section aria-label="Terminal" className={styles.dock} onKeyDown={onDockKey}>
-          <div className={styles.drawer} hidden={!open}>
+          <section aria-label="Terminal" className={mode === 'term' ? `${styles.dock} ${styles.termDock}` : styles.dock} onKeyDown={onDockKey}>
+            {mode === 'term' ? (
+              <div ref={termRef} role="log" aria-label="Terminal" tabIndex={0} className={styles.termMain}>
+                <p className={styles.termHint}>
+                  terminal-only mode — everything on this site is text here. cd around, cat a project, or type ui to go back.
+                </p>
+                {logList}
+              </div>
+            ) : (
+              <div className={styles.drawer} hidden={!open}>
             <button type="button" className={styles.close} onClick={() => setOpen(false)}>
               close
             </button>
-            <div ref={outputRef} role="log" aria-label="Output" tabIndex={0} className={styles.output}>
-              {log.map((entry) => (
-                <div key={entry.id} className={styles.logEntry}>
-                  <p className={styles.logLine}>
-                    <Prompt cwd={entry.cwd} /> {entry.line}
-                  </p>
-                  {entry.blocks.map((b, i) => (
-                    <Output key={i} block={b} />
-                  ))}
+                <div ref={outputRef} role="log" aria-label="Output" tabIndex={0} className={styles.output}>
+                  {logList}
                 </div>
-              ))}
-            </div>
-          </div>
+              </div>
+            )}
 
           <div className={styles.chips}>
             {CHIPS.map((c) => (
@@ -296,12 +380,13 @@ export function Terminal({ children }: { children: ReactNode }) {
             </button>
           </form>
 
-          <StatusBar pathname={cwd} />
-          <p role="status" className="visually-hidden">
-            {displayPath(cwd)}
-          </p>
-        </section>
-      </div>
+            <StatusBar pathname={cwd} mode={mode} onMode={switchMode} />
+            <p role="status" className="visually-hidden">
+              {displayPath(cwd)}
+            </p>
+          </section>
+        </div>
+      </ModeContext>
     </RunContext>
   );
 }

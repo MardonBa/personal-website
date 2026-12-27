@@ -105,6 +105,12 @@ describe('output', () => {
     expect(run('   ', ctx()).blocks).toEqual([]);
     expect(run('clear', ctx()).clear).toBe(true);
   });
+  it('switches between the terminal-only and regular versions', () => {
+    expect(run('term', ctx()).mode).toBe('term');
+    expect(run('ui', ctx()).mode).toBe('ui');
+    expect(run('gui', ctx()).mode).toBe('ui');
+    expect(complete('te', ctx()).value).toBe('term ');
+  });
 });
 
 describe('complete', () => {

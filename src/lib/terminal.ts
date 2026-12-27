@@ -29,7 +29,11 @@ export type Block =
   | { kind: 'text'; text: string }
   | { kind: 'error'; text: string }
   | { kind: 'entries'; entries: Entry[]; long: boolean }
-  | { kind: 'help' };
+  | { kind: 'help' }
+  /** The terminal-only rendering of a page, printed when arriving at `path` in term mode. */
+  | { kind: 'doc'; path: string };
+
+export type SiteMode = 'ui' | 'term';
 
 export interface ShellContext {
   root: FsNode;
@@ -49,6 +53,8 @@ export interface Result {
   /** External URL to open in a new tab. */
   external?: string;
   clear?: boolean;
+  /** Switch the site between its regular and terminal-only rendering. */
+  mode?: SiteMode;
 }
 
 export const HELP: { usage: string; text: string }[] = [
@@ -61,9 +67,10 @@ export const HELP: { usage: string; text: string }[] = [
   { usage: 'back', text: 'go up one level (also: q)' },
   { usage: 'pwd · whoami · history', text: 'the usual' },
   { usage: 'clear', text: 'clear the output' },
+  { usage: 'term · ui', text: 'switch between the terminal-only and regular versions of this site' },
 ];
 
-const COMMANDS = ['ls', 'cd', 'open', 'cat', 'less', 'find', 'grep', 'repo', 'resume', 'back', 'pwd', 'whoami', 'history', 'clear', 'help'];
+const COMMANDS = ['ls', 'cd', 'open', 'cat', 'less', 'find', 'grep', 'repo', 'resume', 'back', 'pwd', 'whoami', 'history', 'clear', 'help', 'term', 'ui', 'gui'];
 const PATH_COMMANDS = new Set(['ls', 'cd', 'open', 'cat', 'less']);
 
 const WHOAMI = 'bayan — software developer at TrekAI, CS student at Georgia Tech. I build AI products and the systems behind them.';
@@ -202,6 +209,11 @@ export function run(line: string, ctx: ShellContext): Result {
       return text(ctx.history.map((h, i) => `${String(i + 1).padStart(3)}  ${h}`).join('\n') || 'no history yet');
     case 'clear':
       return { blocks: [], clear: true };
+    case 'term':
+      return { blocks: [{ kind: 'text', text: 'terminal-only mode. Everything is text here; type ui to go back.' }], mode: 'term' };
+    case 'ui':
+    case 'gui':
+      return { blocks: [{ kind: 'text', text: 'regular mode. Type term for the terminal-only version.' }], mode: 'ui' };
     case 'sudo':
       return error('nice try.');
   }

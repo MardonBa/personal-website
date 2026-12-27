@@ -2,11 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { NAV_ITEMS, type PageKey } from './nav';
 import styles from './SiteHeader.module.css';
+import { useSiteMode } from './Terminal';
 
 /** Keep in sync with the media queries in SiteHeader.module.css. */
 const WIDE_NAV_QUERY = '(min-width: 760px)';
 
 export function SiteHeader({ current }: { current?: PageKey }) {
+  const { mode, setMode } = useSiteMode();
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const { pathname, hash } = useLocation();
@@ -47,6 +49,9 @@ export function SiteHeader({ current }: { current?: PageKey }) {
               {key === current ? `[${key}]` : `./${key}`}
             </Link>
           ))}
+          <button type="button" className={styles.wideLink} aria-pressed={mode === 'term'} onClick={() => setMode(mode === 'term' ? 'ui' : 'term')}>
+            {mode === 'term' ? '[ui]' : './term'}
+          </button>
         </nav>
 
         <button

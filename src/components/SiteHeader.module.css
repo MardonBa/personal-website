@@ -40,6 +40,12 @@
   text-decoration: none;
 }
 
+button.wideLink {
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
 .wideLink:hover {
   color: var(--accent);
 }
